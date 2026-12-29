@@ -1,0 +1,37 @@
+{
+  "scene_id": "s01",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 10.0,
+  "seed": 3,
+  "facing": 70.0,
+  "motion": {
+    "builder": "track",
+    "file": "C:\\AI-Video\\fightmotion\\projects\\fm_test_motion_transfer\\motion\\track.json",
+    "stance": "orthodox"
+  },
+  "camera": {},
+  "quality": {
+    "render_scale": 100,
+    "samples": 24,
+    "raytracing": true,
+    "raytrace_scale": 2,
+    "bloom": true,
+    "lights": {
+      "FM_Key": 0.35,
+      "FM_Top": 0.7,
+      "FM_Fill": 0.15,
+      "FM_RimL": 0.4,
+      "FM_RimR": 0.4,
+      "FM_CageGlow": 0.3
+    },
+    "bloom_strength": 0.12,
+    "motion_blur": false,
+    "shadow_rays": 1,
+    "shadow_steps": 6
+  },
+  "character": {},
+  "frames_dir": "C:\\AI-Video\\fightmotion\\projects\\fm_test_motion_transfer\\scenes\\s01\\frames_ca27e6",
+  "report": "C:\\AI-Video\\fightmotion\\projects\\fm_test_motion_transfer\\scenes\\s01\\motion.json"
+}

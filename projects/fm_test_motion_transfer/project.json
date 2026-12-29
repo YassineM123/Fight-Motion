@@ -1,0 +1,34 @@
+{
+  "name": "fm_test_motion_transfer",
+  "created": "2026-12-28T20:20:20",
+  "prompt": "",
+  "format": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 10.0,
+  "preset": "motion_control",
+  "seed": 3,
+  "stance": "orthodox",
+  "title": "MOTION TRANSFER",
+  "number": "03",
+  "techniques": [],
+  "reference_image": null,
+  "reference_video": "C:/Users/mohamed/AppData/Local/Temp/claude/s/176928605248/scratchpad/ref/reference.mp4",
+  "audio": null,
+  "brand": {},
+  "scenes": [
+    {
+      "id": "s01",
+      "engine": "blender",
+      "duration": 10.0,
+      "seed": 3,
+      "motion": {
+        "builder": "track",
+        "file": "C:\\AI-Video\\fightmotion\\projects\\fm_test_motion_transfer\\motion\\track.json",
+        "stance": "orthodox"
+      },
+      "camera": {}
+    }
+  ]
+}
