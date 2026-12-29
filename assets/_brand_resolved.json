@@ -1,0 +1,119 @@
+{
+  "_doc": "Fight Motion brand template. Every overlay element can be switched off with enabled=false, and every text / colour / font customised. Per-project overrides go in the project file under \"brand\". To use your official logo artwork, set logo_mark / logo_wordmark to PNG files with transparency.",
+  "name_primary": "FIGHT",
+  "name_secondary": "MOTION",
+  "tagline": [
+    "TRAIN",
+    "ANALYZE",
+    "IMPROVE"
+  ],
+  "colors": {
+    "red": "#E3141E",
+    "red_dark": "#8E0A12",
+    "white": "#FFFFFF",
+    "black": "#0A0A0C",
+    "card": "#F4F2EE",
+    "ink": "#141416"
+  },
+  "fonts": {
+    "display": "assets/fonts/BarlowCondensed-ExtraBoldItalic.ttf",
+    "heavy": "assets/fonts/BarlowCondensed-BlackItalic.ttf",
+    "label": "assets/fonts/BarlowCondensed-Bold.ttf",
+    "small": "assets/fonts/BarlowCondensed-SemiBold.ttf"
+  },
+  "logo_mark": "assets/brand/logo_mark.png",
+  "logo_wordmark": "assets/brand/logo_wordmark.png",
+  "overlay": {
+    "main_title": {
+      "enabled": true,
+      "text": "MASTER THE TECHNIQUE"
+    },
+    "technique_names": {
+      "enabled": true
+    },
+    "illustrations": {
+      "enabled": true
+    },
+    "highlight": {
+      "enabled": true,
+      "style": "dot"
+    },
+    "progress": {
+      "enabled": true
+    },
+    "repeat_badge": {
+      "enabled": true,
+      "text": "REPEAT"
+    },
+    "exercise_number": {
+      "enabled": true
+    },
+    "exercise_title": {
+      "enabled": true
+    },
+    "logo": {
+      "enabled": true,
+      "position": "left"
+    },
+    "vignette": {
+      "enabled": true,
+      "strength": 0.6,
+      "header": 0.9
+    },
+    "outro": {
+      "enabled": false,
+      "seconds": 1.8,
+      "text": null
+    }
+  },
+  "grade": {
+    "enabled": true,
+    "contrast": 1.08,
+    "saturation": 1.02,
+    "gamma": 0.95,
+    "red": 0.02
+  },
+  "arena": {
+    "wall": 0.03,
+    "ceiling": 0.015,
+    "ambient": 1500,
+    "neon": 9.0,
+    "canvas_glow": 0.1
+  },
+  "character": {
+    "height": 1.8,
+    "muscle": 1.0,
+    "weight": 0.62,
+    "bulk": 0.5,
+    "leg_bulk": 0.2,
+    "waist_bulk": -2.0,
+    "head_width": 1.16,
+    "neck_bulk": 1.2,
+    "definition": 0.35,
+    "subdivide": 1,
+    "sculpt": 2.3,
+    "relief_sharpen": 0.5,
+    "relief_shading": 0.9,
+    "sleeve": 0.5,
+    "collar": 0.55,
+    "shorts_length": 0.62,
+    "shorts_flare": 0.004,
+    "waistband": 0.048,
+    "waistband_top": 0.105,
+    "prints": true,
+    "sleeve_bands": 0.0,
+    "skin": "#B8B8BD",
+    "gear_primary": "#0B0B0D",
+    "gear_accent": "#D1121B",
+    "shirt": true,
+    "shorts": true,
+    "gloves": true,
+    "shin_guards": true,
+    "head_scale": 0.94,
+    "head_taper": 0.15,
+    "chin": 0.12,
+    "shorts_hang": 0.6,
+    "shin_pad": 0.013,
+    "glove_pad": 0.015
+  }
+}
