@@ -1,0 +1,144 @@
+{
+  "file": "projects/fm_test_5punch/output/fm_test_5punch_9x16_quality.mp4",
+  "verdict": "PASS",
+  "failed": 0,
+  "warnings": 0,
+  "stream": {
+    "width": 1080,
+    "height": 1920,
+    "codec": "h264",
+    "profile": "High",
+    "pix_fmt": "yuv420p",
+    "fps_avg": "30/1",
+    "fps_base": "30/1",
+    "fps": 30.0,
+    "frames": 600,
+    "duration": 20.0,
+    "container_duration": 20.0,
+    "bit_rate": 5024864,
+    "audio": [],
+    "format": "mov,mp4,m4a,3gp,3g2,mj2"
+  },
+  "checks": [
+    {
+      "check": "container is MP4",
+      "ok": true,
+      "value": "mov,mp4,m4a,3gp,3g2,mj2",
+      "expected": "mp4",
+      "severity": "fail"
+    },
+    {
+      "check": "video codec is H.264",
+      "ok": true,
+      "value": "h264",
+      "expected": "h264",
+      "severity": "fail"
+    },
+    {
+      "check": "pixel format yuv420p",
+      "ok": true,
+      "value": "yuv420p",
+      "expected": "yuv420p",
+      "severity": "fail"
+    },
+    {
+      "check": "resolution",
+      "ok": true,
+      "value": "1080x1920",
+      "expected": "1080x1920",
+      "severity": "fail"
+    },
+    {
+      "check": "exact frame rate",
+      "ok": true,
+      "value": "30/1",
+      "expected": "30/1",
+      "severity": "fail"
+    },
+    {
+      "check": "frame count",
+      "ok": true,
+      "value": 600,
+      "expected": 600,
+      "severity": "fail"
+    },
+    {
+      "check": "duration (s)",
+      "ok": true,
+      "value": 20.0,
+      "expected": 20.0,
+      "severity": "fail"
+    },
+    {
+      "check": "decoded frames == container frames",
+      "ok": true,
+      "value": 600,
+      "expected": 600,
+      "severity": "fail"
+    },
+    {
+      "check": "no black frames",
+      "ok": true,
+      "value": 0,
+      "expected": 0,
+      "severity": "fail"
+    },
+    {
+      "check": "no frozen runs (> 3 identical frames)",
+      "ok": true,
+      "value": 0,
+      "expected": "<= 3",
+      "severity": "fail"
+    },
+    {
+      "check": "luminance flicker (p99 jump, 0-255)",
+      "ok": true,
+      "value": 2.094,
+      "expected": "< 3.0",
+      "severity": "fail"
+    },
+    {
+      "check": "no hard visual discontinuities",
+      "ok": true,
+      "value": 0,
+      "expected": "<= 0 (scene cuts)",
+      "severity": "warn"
+    },
+    {
+      "check": "sharpness (Laplacian variance, subject crop)",
+      "ok": true,
+      "value": 440.2,
+      "expected": "> 25",
+      "severity": "warn"
+    },
+    {
+      "check": "subject visible in every frame",
+      "ok": true,
+      "value": 1.0,
+      "expected": "> 0.995",
+      "severity": "fail"
+    },
+    {
+      "check": "character consistency (visible-body area variation)",
+      "ok": true,
+      "value": 0.051,
+      "expected": "< 0.45",
+      "severity": "warn"
+    },
+    {
+      "check": "subject position stable (max centroid jump / frame)",
+      "ok": true,
+      "value": 0.0212,
+      "expected": "< 0.08",
+      "severity": "warn"
+    }
+  ],
+  "motion": {},
+  "frame_stats": {
+    "mean_luma": 43.15,
+    "median_frame_diff": 0.717,
+    "median_sharpness": 440.2,
+    "frozen_frames": 0
+  },
+  "contact_sheet": "projects/fm_test_5punch/output\\fm_test_5punch_9x16_quality_contact_sheet.jpg"
+}
