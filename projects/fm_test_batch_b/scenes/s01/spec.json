@@ -1,0 +1,33 @@
+{
+  "scene_id": "s01",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 5.0,
+  "seed": 6,
+  "facing": 55.0,
+  "motion": {
+    "builder": "drill",
+    "techniques": [
+      "slip_right",
+      "cross",
+      "lead_hook"
+    ],
+    "stance": "orthodox",
+    "breakdown": false
+  },
+  "camera": {},
+  "quality": {
+    "render_scale": 25,
+    "samples": 4,
+    "raytracing": false,
+    "raytrace_scale": 2,
+    "bloom": true,
+    "motion_blur": false,
+    "shadow_rays": 1,
+    "shadow_steps": 6
+  },
+  "character": {},
+  "frames_dir": "C:\\AI-Video\\fightmotion\\projects\\fm_test_batch_b\\scenes\\s01\\frames_a798c5",
+  "report": "C:\\AI-Video\\fightmotion\\projects\\fm_test_batch_b\\scenes\\s01\\motion.json"
+}

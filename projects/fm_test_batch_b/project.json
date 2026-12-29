@@ -1,0 +1,43 @@
+{
+  "name": "fm_test_batch_b",
+  "created": "2026-12-28T23:02:30",
+  "prompt": "slip right, cross, lead hook",
+  "format": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 5.0,
+  "preset": "quality",
+  "seed": 6,
+  "stance": "orthodox",
+  "title": "3-MOVE COMBO DRILL",
+  "number": "06",
+  "techniques": [
+    "slip_right",
+    "cross",
+    "lead_hook"
+  ],
+  "reference_image": null,
+  "reference_video": null,
+  "audio": null,
+  "brand": {},
+  "scenes": [
+    {
+      "id": "s01",
+      "engine": "blender",
+      "duration": 5.0,
+      "seed": 6,
+      "motion": {
+        "builder": "drill",
+        "techniques": [
+          "slip_right",
+          "cross",
+          "lead_hook"
+        ],
+        "stance": "orthodox",
+        "breakdown": false
+      },
+      "camera": {}
+    }
+  ]
+}

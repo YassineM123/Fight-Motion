@@ -1,0 +1,104 @@
+{
+  "name": "fm_test_40s",
+  "created": "2026-12-29T00:00:26",
+  "prompt": "jab, cross, lead hook, then a liver shot",
+  "format": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 40.0,
+  "preset": "quality",
+  "seed": 11,
+  "stance": "orthodox",
+  "title": "4-PUNCH COMBO DRILL",
+  "number": "04",
+  "techniques": [
+    "jab",
+    "cross",
+    "lead_hook",
+    "liver"
+  ],
+  "reference_image": null,
+  "reference_video": null,
+  "audio": null,
+  "brand": {
+    "overlay": {
+      "outro": {
+        "enabled": true
+      }
+    }
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "engine": "blender",
+      "duration": 20.0,
+      "seed": 11,
+      "motion": {
+        "builder": "drill",
+        "techniques": [
+          "jab",
+          "cross",
+          "lead_hook",
+          "liver"
+        ],
+        "stance": "orthodox",
+        "breakdown": true
+      },
+      "camera": {
+        "orbit": 8.0,
+        "push": 0.05
+      }
+    },
+    {
+      "id": "s02",
+      "engine": "blender",
+      "duration": 10.0,
+      "seed": 12,
+      "motion": {
+        "builder": "drill",
+        "techniques": [
+          "jab",
+          "cross",
+          "lead_hook",
+          "liver"
+        ],
+        "stance": "orthodox",
+        "breakdown": false,
+        "combo_speed": 0.55,
+        "intro": 0.4
+      },
+      "camera": {
+        "azimuth": -30.0,
+        "orbit": 8.0
+      },
+      "badge": "SLOW MOTION",
+      "note": "profile slow motion"
+    },
+    {
+      "id": "s03",
+      "engine": "blender",
+      "duration": 10.0,
+      "seed": 13,
+      "motion": {
+        "builder": "drill",
+        "techniques": [
+          "jab",
+          "cross",
+          "lead_hook",
+          "liver"
+        ],
+        "stance": "orthodox",
+        "breakdown": false,
+        "combo_speed": 1.0,
+        "intro": 0.4
+      },
+      "camera": {
+        "azimuth": 24.0,
+        "push": 0.1
+      },
+      "badge": "FULL SPEED",
+      "note": "front push-in"
+    }
+  ]
+}

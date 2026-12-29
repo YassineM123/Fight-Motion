@@ -1,0 +1,45 @@
+{
+  "scene_id": "s01",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 10.0,
+  "seed": 21,
+  "facing": 70.0,
+  "motion": {
+    "builder": "drill",
+    "techniques": [
+      "jab",
+      "cross",
+      "lead_hook"
+    ],
+    "stance": "orthodox",
+    "breakdown": true
+  },
+  "camera": {
+    "orbit": 8.0,
+    "push": 0.05
+  },
+  "quality": {
+    "render_scale": 100,
+    "samples": 32,
+    "raytracing": true,
+    "raytrace_scale": 2,
+    "bloom": true,
+    "lights": {
+      "FM_Key": 0.35,
+      "FM_Top": 0.7,
+      "FM_Fill": 0.15,
+      "FM_RimL": 0.4,
+      "FM_RimR": 0.4,
+      "FM_CageGlow": 0.3
+    },
+    "bloom_strength": 0.12,
+    "motion_blur": false,
+    "shadow_rays": 1,
+    "shadow_steps": 6
+  },
+  "character": {},
+  "frames_dir": "C:\\AI-Video\\fightmotion\\projects\\fm_test_landscape\\scenes\\s01\\frames_d95f92",
+  "report": "C:\\AI-Video\\fightmotion\\projects\\fm_test_landscape\\scenes\\s01\\motion.json"
+}

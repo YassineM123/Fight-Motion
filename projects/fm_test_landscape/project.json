@@ -1,0 +1,46 @@
+{
+  "name": "fm_test_landscape",
+  "created": "2026-12-29T00:00:26",
+  "prompt": "jab, cross, lead hook",
+  "format": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 10.0,
+  "preset": "quality",
+  "seed": 21,
+  "stance": "orthodox",
+  "title": "3-PUNCH COMBO DRILL",
+  "number": "02",
+  "techniques": [
+    "jab",
+    "cross",
+    "lead_hook"
+  ],
+  "reference_image": null,
+  "reference_video": null,
+  "audio": null,
+  "brand": {},
+  "scenes": [
+    {
+      "id": "s01",
+      "engine": "blender",
+      "duration": 10.0,
+      "seed": 21,
+      "motion": {
+        "builder": "drill",
+        "techniques": [
+          "jab",
+          "cross",
+          "lead_hook"
+        ],
+        "stance": "orthodox",
+        "breakdown": true
+      },
+      "camera": {
+        "orbit": 8.0,
+        "push": 0.05
+      }
+    }
+  ]
+}

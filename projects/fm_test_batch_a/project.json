@@ -1,0 +1,41 @@
+{
+  "name": "fm_test_batch_a",
+  "created": "2026-12-28T22:49:01",
+  "prompt": "jab then cross",
+  "format": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 5.0,
+  "preset": "quality",
+  "seed": 5,
+  "stance": "orthodox",
+  "title": "REBRAND TEST",
+  "number": "07",
+  "techniques": [
+    "jab",
+    "cross"
+  ],
+  "reference_image": null,
+  "reference_video": null,
+  "audio": null,
+  "brand": {},
+  "scenes": [
+    {
+      "id": "s01",
+      "engine": "blender",
+      "duration": 5.0,
+      "seed": 5,
+      "motion": {
+        "builder": "drill",
+        "techniques": [
+          "jab",
+          "cross"
+        ],
+        "stance": "orthodox",
+        "breakdown": false
+      },
+      "camera": {}
+    }
+  ]
+}
