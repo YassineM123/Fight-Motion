@@ -1,0 +1,8 @@
+{
+  "_doc": "Copy to config/local.json to override paths on another PC. All keys are optional.",
+  "blender": "C:\\AI-Video\\tools\\blender\\blender.exe",
+  "frames_per_blender_run": 0,
+  "_doc_frames_per_blender_run": "0 = one Blender run per scene. N > 0 restarts Blender every N frames (rendering always resumes at the first missing frame).",
+  "comfy_url": "http://127.0.0.1:8188",
+  "comfy_dir": "C:\\AI-Video\\ComfyUI_windows_portable\\ComfyUI"
+}

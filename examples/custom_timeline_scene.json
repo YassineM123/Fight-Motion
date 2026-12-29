@@ -1,0 +1,18 @@
+{
+  "_doc": "Paste a block like this into a scene of projects\\<name>\\project.json to script the motion beat by beat instead of using the automatic drill (MOTION CONTROL without a reference video). speed 1 = fight speed, hold = freeze at the impact in seconds.",
+  "id": "s01",
+  "engine": "blender",
+  "duration": 10,
+  "seed": 11,
+  "camera": {"azimuth": 0, "orbit": 20, "push": 0.05},
+  "motion": {
+    "builder": "segments",
+    "stance": "orthodox",
+    "segments": [
+      {"type": "idle", "duration": 0.6},
+      {"type": "technique", "id": "jab", "speed": 0.5, "hold": 0.5},
+      {"type": "technique", "id": "cross", "speed": 0.5, "hold": 0.5},
+      {"type": "combo", "ids": ["jab", "cross", "lead_hook"], "speed": 1.0, "repeat": 3, "rest": 0.5}
+    ]
+  }
+}

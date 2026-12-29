@@ -1,0 +1,611 @@
+{
+ "id": "5b1cd8db-6036-552d-8bfe-983923c6e183",
+ "revision": 0,
+ "last_node_id": 12,
+ "last_link_id": 12,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "UNETLoader",
+   "pos": [
+    380,
+    60
+   ],
+   "size": [
+    330,
+    112
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      3
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "cnr_id": "comfy-core",
+    "Node name for S&R": "UNETLoader"
+   },
+   "widgets_values": [
+    "wan2.2_ti2v_5B_fp16.safetensors",
+    "default"
+   ],
+   "title": "Load Wan 2.2 model"
+  },
+  {
+   "id": 2,
+   "type": "CLIPLoader",
+   "pos": [
+    380,
+    242
+   ],
+   "size": [
+    330,
+    138
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      1,
+      2
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "cnr_id": "comfy-core",
+    "Node name for S&R": "CLIPLoader"
+   },
+   "widgets_values": [
+    "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+    "wan",
+    "default"
+   ],
+   "title": "Load text encoder"
+  },
+  {
+   "id": 3,
+   "type": "VAELoader",
+   "pos": [
+    380,
+    450
+   ],
+   "size": [
+    330,
+    86
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      4,
+      10
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "cnr_id": "comfy-core",
+    "Node name for S&R": "VAELoader"
+   },
+   "widgets_values": [
+    "wan2.2_vae.safetensors"
+   ],
+   "title": "Load Wan 2.2 VAE"
+  },
+  {
+   "id": 4,
+   "type": "CLIPTextEncode",
+   "pos": [
+    850,
+    60
+   ],
+   "size": [
+    420,
+    262
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      6
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "cnr_id": "comfy-core",
+    "Node name for S&R": "CLIPTextEncode"
+   },
+   "widgets_values": [
+    "A muscular white faceless 3D humanoid athlete, smooth blank featureless head with no face and no hair, matte white skin, wearing black and red Fight Motion MMA training equipment: black compression shirt with red accents, black shorts with red side stripes, black MMA gloves, black and red shin guards. Premium black MMA arena, black octagon cage, red neon light strips, glossy dark floor with soft reflections, realistic shadows. Full body in frame, static camera at hip height, professional 3D sports animation, clean studio render, sharp focus. In an orthodox boxing stance he throws a fast jab and a straight cross, hips and shoulders rotating, rear heel lifting, hands returning to the guard. Smooth, anatomically correct, realistic boxing biomechanics."
+   ],
+   "title": "Positive prompt (character + action)",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 5,
+   "type": "CLIPTextEncode",
+   "pos": [
+    850,
+    392
+   ],
+   "size": [
+    420,
+    262
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      7
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "cnr_id": "comfy-core",
+    "Node name for S&R": "CLIPTextEncode"
+   },
+   "widgets_values": [
+    "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走, face, eyes, mouth, hair, beard, text, subtitles, watermark, logo artifacts, extra limbs, extra fingers, fused fingers, deformed hands, morphing body, flickering, jitter, blurry, low quality, jpeg artifacts, static image, crowd, second person, camera shake"
+   ],
+   "title": "Negative prompt",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 6,
+   "type": "ModelSamplingSD3",
+   "pos": [
+    850,
+    724
+   ],
+   "size": [
+    330,
+    112
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      5
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "cnr_id": "comfy-core",
+    "Node name for S&R": "ModelSamplingSD3"
+   },
+   "widgets_values": [
+    8.0
+   ],
+   "title": "Sampling shift"
+  },
+  {
+   "id": 7,
+   "type": "Wan22ImageToVideoLatent",
+   "pos": [
+    850,
+    906
+   ],
+   "size": [
+    330,
+    216
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 4
+    },
+    {
+     "name": "start_image",
+     "type": "IMAGE",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      8
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "cnr_id": "comfy-core",
+    "Node name for S&R": "Wan22ImageToVideoLatent"
+   },
+   "widgets_values": [
+    640,
+    352,
+    41,
+    1
+   ],
+   "title": "Empty video latent"
+  },
+  {
+   "id": 8,
+   "type": "KSampler",
+   "pos": [
+    1320,
+    60
+   ],
+   "size": [
+    330,
+    346
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 5
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 6
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 7
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 8
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      9
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "cnr_id": "comfy-core",
+    "Node name for S&R": "KSampler"
+   },
+   "widgets_values": [
+    7,
+    "fixed",
+    20,
+    5.0,
+    "uni_pc",
+    "simple",
+    1.0
+   ],
+   "title": "Sampler"
+  },
+  {
+   "id": 9,
+   "type": "VAEDecode",
+   "pos": [
+    1790,
+    60
+   ],
+   "size": [
+    330,
+    112
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 9
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      11
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "cnr_id": "comfy-core",
+    "Node name for S&R": "VAEDecode"
+   },
+   "widgets_values": [],
+   "title": "Decode"
+  },
+  {
+   "id": 10,
+   "type": "CreateVideo",
+   "pos": [
+    2260,
+    60
+   ],
+   "size": [
+    330,
+    138
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 11
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      12
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "cnr_id": "comfy-core",
+    "Node name for S&R": "CreateVideo"
+   },
+   "widgets_values": [
+    24.0
+   ],
+   "title": "Frames to video"
+  },
+  {
+   "id": 11,
+   "type": "SaveVideo",
+   "pos": [
+    2730,
+    60
+   ],
+   "size": [
+    420,
+    424
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 12
+    }
+   ],
+   "outputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "links": null,
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "cnr_id": "comfy-core",
+    "Node name for S&R": "SaveVideo"
+   },
+   "widgets_values": [
+    "video/FightMotion_t2v",
+    "auto",
+    "auto"
+   ],
+   "title": "Save MP4"
+  },
+  {
+   "id": 12,
+   "type": "MarkdownNote",
+   "pos": [
+    -110,
+    60
+   ],
+   "size": [
+    450,
+    405
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "title": "Text to Video",
+   "properties": {},
+   "widgets_values": [
+    "## Fight Motion - Text to Video (Wan 2.2 TI2V 5B)\n\nDescribe the movement in the green prompt.  Keep the fixed character / arena description at the start of the prompt so every clip shows the same athlete.\n\n**GTX 1650 / 4 GB reality check** - measured on this PC: 640x352, 41 frames, 30 steps = about 2 hours (230-285 s per step).  Keep the size at or below 640x352 and the length at 41 frames; width and height must be multiples of 32 and the frame count 4n+1.  The delivery format (1080p, exactly 30 fps, overlays) is produced afterwards by `fm` - upscale, frame interpolation and branding are never done by diffusion."
+   ],
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [
+  [
+   1,
+   2,
+   0,
+   4,
+   0,
+   "CLIP"
+  ],
+  [
+   2,
+   2,
+   0,
+   5,
+   0,
+   "CLIP"
+  ],
+  [
+   3,
+   1,
+   0,
+   6,
+   0,
+   "MODEL"
+  ],
+  [
+   4,
+   3,
+   0,
+   7,
+   0,
+   "VAE"
+  ],
+  [
+   5,
+   6,
+   0,
+   8,
+   0,
+   "MODEL"
+  ],
+  [
+   6,
+   4,
+   0,
+   8,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   7,
+   5,
+   0,
+   8,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   8,
+   7,
+   0,
+   8,
+   3,
+   "LATENT"
+  ],
+  [
+   9,
+   8,
+   0,
+   9,
+   0,
+   "LATENT"
+  ],
+  [
+   10,
+   3,
+   0,
+   9,
+   1,
+   "VAE"
+  ],
+  [
+   11,
+   9,
+   0,
+   10,
+   0,
+   "IMAGE"
+  ],
+  [
+   12,
+   10,
+   0,
+   11,
+   0,
+   "VIDEO"
+  ]
+ ],
+ "groups": [],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.6,
+   "offset": [
+    200,
+    60
+   ]
+  },
+  "fightmotion": "FM_t2v"
+ },
+ "version": 0.4
+}

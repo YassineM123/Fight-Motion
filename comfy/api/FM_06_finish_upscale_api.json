@@ -1,0 +1,74 @@
+{
+ "1": {
+  "class_type": "LoadVideo",
+  "inputs": {
+   "file": "source.mp4"
+  },
+  "_meta": {
+   "title": "Clip to finish"
+  }
+ },
+ "2": {
+  "class_type": "GetVideoComponents",
+  "inputs": {
+   "video": [
+    "1",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "GetVideoComponents"
+  }
+ },
+ "3": {
+  "class_type": "ImageScale",
+  "inputs": {
+   "image": [
+    "2",
+    0
+   ],
+   "upscale_method": "lanczos",
+   "width": 1920,
+   "height": 1080,
+   "crop": "center"
+  },
+  "_meta": {
+   "title": "Upscale to delivery size (Lanczos)"
+  }
+ },
+ "4": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "images": [
+    "3",
+    0
+   ],
+   "fps": [
+    "2",
+    2
+   ],
+   "audio": [
+    "2",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "Frames to video (keeps source fps)"
+  }
+ },
+ "5": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "video": [
+    "4",
+    0
+   ],
+   "filename_prefix": "video/FightMotion_finished",
+   "format": "auto",
+   "format.codec": "auto"
+  },
+  "_meta": {
+   "title": "Save MP4"
+  }
+ }
+}

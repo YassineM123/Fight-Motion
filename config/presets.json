@@ -1,0 +1,164 @@
+{
+  "_doc": "Render presets. 'blender' = settings of the deterministic 3D engine (the production path on this PC). 'comfy' = settings used when a scene is generated with Wan 2.2 TI2V 5B in ComfyUI (optional generative path; sizes must be multiples of 32, frame counts 4n+1). 'encode' = final H.264 settings. Times are measured on the GTX 1650 4 GB - see docs/BENCHMARKS.md.",
+  "fast": {
+    "label": "FAST",
+    "purpose": "Preview / timing check. Half-resolution render, Lanczos upscale to delivery size.",
+    "blender": {
+      "render_scale": 50,
+      "samples": 8,
+      "raytracing": false,
+      "bloom": true,
+      "lights": {
+        "FM_Key": 0.27,
+        "FM_Top": 0.7,
+        "FM_Fill": 0.15,
+        "FM_RimL": 0.75,
+        "FM_RimR": 0.75,
+        "FM_CageGlow": 0.3
+      },
+      "bloom_strength": 0.12,
+      "motion_blur": false,
+      "shadow_rays": 1,
+      "shadow_steps": 4
+    },
+    "encode": {
+      "crf": 20,
+      "preset": "veryfast",
+      "sharpen": 0.5
+    },
+    "comfy": {
+      "width": 416,
+      "height": 256,
+      "frames": 25,
+      "steps": 10,
+      "cfg": 5.0,
+      "shift": 8.0,
+      "sampler": "uni_pc",
+      "scheduler": "simple",
+      "fps": 24
+    }
+  },
+  "quality": {
+    "label": "QUALITY",
+    "purpose": "Delivery quality. Native-resolution render, screen-space ray tracing, soft shadows.",
+    "blender": {
+      "render_scale": 100,
+      "samples": 32,
+      "raytracing": true,
+      "raytrace_scale": 2,
+      "bloom": true,
+      "lights": {
+        "FM_Key": 0.27,
+        "FM_Top": 0.7,
+        "FM_Fill": 0.15,
+        "FM_RimL": 0.75,
+        "FM_RimR": 0.75,
+        "FM_CageGlow": 0.3
+      },
+      "bloom_strength": 0.12,
+      "motion_blur": true,
+      "shadow_rays": 1,
+      "shadow_steps": 6,
+      "motion_blur_steps": 1,
+      "shutter": 0.3
+    },
+    "encode": {
+      "crf": 15,
+      "preset": "slow",
+      "sharpen": 0.0
+    },
+    "comfy": {
+      "width": 640,
+      "height": 352,
+      "frames": 41,
+      "steps": 20,
+      "cfg": 5.0,
+      "shift": 8.0,
+      "sampler": "uni_pc",
+      "scheduler": "simple",
+      "fps": 24
+    }
+  },
+  "motion_control": {
+    "label": "MOTION CONTROL",
+    "purpose": "Motion comes from data instead of a text description: a reference video (pose tracking -> retargeting onto the rig) or an explicit technique timeline. Also exports an OpenPose-style control video of the exact motion for pose-guided diffusion.",
+    "blender": {
+      "render_scale": 100,
+      "samples": 24,
+      "raytracing": true,
+      "raytrace_scale": 2,
+      "bloom": true,
+      "lights": {
+        "FM_Key": 0.27,
+        "FM_Top": 0.7,
+        "FM_Fill": 0.15,
+        "FM_RimL": 0.75,
+        "FM_RimR": 0.75,
+        "FM_CageGlow": 0.3
+      },
+      "bloom_strength": 0.12,
+      "motion_blur": false,
+      "shadow_rays": 1,
+      "shadow_steps": 6
+    },
+    "encode": {
+      "crf": 15,
+      "preset": "slow",
+      "sharpen": 0.0
+    },
+    "control_video": true,
+    "comfy": {
+      "width": 640,
+      "height": 352,
+      "frames": 41,
+      "steps": 20,
+      "cfg": 5.0,
+      "shift": 8.0,
+      "sampler": "uni_pc",
+      "scheduler": "simple",
+      "fps": 24
+    }
+  },
+  "ultra": {
+    "label": "ULTRA QUALITY",
+    "purpose": "Maximum quality. More samples, full-resolution ray tracing, real motion blur on fast strikes, lower compression.",
+    "blender": {
+      "render_scale": 100,
+      "samples": 64,
+      "raytracing": true,
+      "raytrace_scale": 1,
+      "trace_quality": 0.75,
+      "bloom": true,
+      "lights": {
+        "FM_Key": 0.27,
+        "FM_Top": 0.7,
+        "FM_Fill": 0.15,
+        "FM_RimL": 0.75,
+        "FM_RimR": 0.75,
+        "FM_CageGlow": 0.3
+      },
+      "bloom_strength": 0.12,
+      "motion_blur": true,
+      "motion_blur_steps": 3,
+      "shutter": 0.22,
+      "shadow_rays": 2,
+      "shadow_steps": 8
+    },
+    "encode": {
+      "crf": 12,
+      "preset": "slower",
+      "sharpen": 0.0
+    },
+    "comfy": {
+      "width": 832,
+      "height": 480,
+      "frames": 49,
+      "steps": 30,
+      "cfg": 5.0,
+      "shift": 8.0,
+      "sampler": "uni_pc",
+      "scheduler": "simple",
+      "fps": 24
+    }
+  }
+}

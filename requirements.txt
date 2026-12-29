@@ -1,0 +1,6 @@
+pillow>=10
+numpy>=1.26
+opencv-python-headless>=4.9
+imageio-ffmpeg>=0.5
+av>=12
+mediapipe>=0.10.14

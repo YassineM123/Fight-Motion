@@ -1,0 +1,433 @@
+{
+ "id": "e92b2d1c-dda7-5206-833c-435bfd6dd05a",
+ "revision": 0,
+ "last_node_id": 8,
+ "last_link_id": 7,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "LoadVideo",
+   "pos": [
+    380,
+    60
+   ],
+   "size": [
+    420,
+    372
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      1
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "cnr_id": "comfy-core",
+    "Node name for S&R": "LoadVideo"
+   },
+   "widgets_values": [
+    "source.mp4",
+    "image"
+   ],
+   "title": "Scene 1"
+  },
+  {
+   "id": 2,
+   "type": "LoadVideo",
+   "pos": [
+    380,
+    502
+   ],
+   "size": [
+    420,
+    372
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      2
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "cnr_id": "comfy-core",
+    "Node name for S&R": "LoadVideo"
+   },
+   "widgets_values": [
+    "source.mp4",
+    "image"
+   ],
+   "title": "Scene 2"
+  },
+  {
+   "id": 3,
+   "type": "GetVideoComponents",
+   "pos": [
+    850,
+    60
+   ],
+   "size": [
+    330,
+    86
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": [
+      3
+     ],
+     "slot_index": 0
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "links": null,
+     "slot_index": 1
+    },
+    {
+     "name": "fps",
+     "type": "FLOAT",
+     "links": [
+      6
+     ],
+     "slot_index": 2
+    },
+    {
+     "name": "bit_depth",
+     "type": "COMBO",
+     "links": null,
+     "slot_index": 3
+    },
+    {
+     "name": "color_space",
+     "type": "COMBO",
+     "links": null,
+     "slot_index": 4
+    }
+   ],
+   "properties": {
+    "cnr_id": "comfy-core",
+    "Node name for S&R": "GetVideoComponents"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 4,
+   "type": "GetVideoComponents",
+   "pos": [
+    850,
+    216
+   ],
+   "size": [
+    330,
+    86
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": [
+      4
+     ],
+     "slot_index": 0
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "links": null,
+     "slot_index": 1
+    },
+    {
+     "name": "fps",
+     "type": "FLOAT",
+     "links": null,
+     "slot_index": 2
+    },
+    {
+     "name": "bit_depth",
+     "type": "COMBO",
+     "links": null,
+     "slot_index": 3
+    },
+    {
+     "name": "color_space",
+     "type": "COMBO",
+     "links": null,
+     "slot_index": 4
+    }
+   ],
+   "properties": {
+    "cnr_id": "comfy-core",
+    "Node name for S&R": "GetVideoComponents"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 5,
+   "type": "ImageBatch",
+   "pos": [
+    1320,
+    60
+   ],
+   "size": [
+    330,
+    112
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "link": 3
+    },
+    {
+     "name": "image2",
+     "type": "IMAGE",
+     "link": 4
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      5
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "cnr_id": "comfy-core",
+    "Node name for S&R": "ImageBatch"
+   },
+   "widgets_values": [],
+   "title": "Scene 1 + Scene 2"
+  },
+  {
+   "id": 6,
+   "type": "CreateVideo",
+   "pos": [
+    1790,
+    60
+   ],
+   "size": [
+    330,
+    164
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 5
+    },
+    {
+     "name": "fps",
+     "type": "FLOAT",
+     "link": 6,
+     "widget": {
+      "name": "fps"
+     }
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      7
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "cnr_id": "comfy-core",
+    "Node name for S&R": "CreateVideo"
+   },
+   "widgets_values": [
+    30.0
+   ],
+   "title": "Frames to video"
+  },
+  {
+   "id": 7,
+   "type": "SaveVideo",
+   "pos": [
+    2260,
+    60
+   ],
+   "size": [
+    420,
+    424
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "links": null,
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "cnr_id": "comfy-core",
+    "Node name for S&R": "SaveVideo"
+   },
+   "widgets_values": [
+    "video/FightMotion_assembled",
+    "auto",
+    "auto"
+   ],
+   "title": "Save MP4"
+  },
+  {
+   "id": 8,
+   "type": "MarkdownNote",
+   "pos": [
+    -110,
+    60
+   ],
+   "size": [
+    450,
+    234
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "title": "Multi-scene",
+   "properties": {},
+   "widgets_values": [
+    "## Fight Motion - multi-scene assembly\n\nJoins two clips of the same size into one video.  For more scenes chain another *ImageBatch*.  `fm render` does this automatically for any number of scenes (lossless concat, exact fps)."
+   ],
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [
+  [
+   1,
+   1,
+   0,
+   3,
+   0,
+   "VIDEO"
+  ],
+  [
+   2,
+   2,
+   0,
+   4,
+   0,
+   "VIDEO"
+  ],
+  [
+   3,
+   3,
+   0,
+   5,
+   0,
+   "IMAGE"
+  ],
+  [
+   4,
+   4,
+   0,
+   5,
+   1,
+   "IMAGE"
+  ],
+  [
+   5,
+   5,
+   0,
+   6,
+   0,
+   "IMAGE"
+  ],
+  [
+   6,
+   3,
+   2,
+   6,
+   1,
+   "FLOAT"
+  ],
+  [
+   7,
+   6,
+   0,
+   7,
+   0,
+   "VIDEO"
+  ]
+ ],
+ "groups": [],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.6,
+   "offset": [
+    200,
+    60
+   ]
+  },
+  "fightmotion": "FM_assemble"
+ },
+ "version": 0.4
+}

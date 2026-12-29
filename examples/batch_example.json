@@ -1,0 +1,10 @@
+{
+  "_doc": "Run with:  fm batch examples\\batch_example.json [--preset fast]   Each job becomes projects\\<name>. Existing projects are reused (resumable) unless \"overwrite\": true.",
+  "jobs": [
+    {"name": "ex01_5_punch_combo", "prompt": "jab, uppercut, lead hook, cross, liver shot", "duration": 20, "format": "9:16", "number": "01", "seed": 7},
+    {"name": "ex02_jab_cross", "prompt": "jab then cross", "duration": 10, "format": "9:16", "number": "02", "title": "JAB - CROSS"},
+    {"name": "ex03_body_attack", "prompt": "body jab, body cross, lead hook", "duration": 10, "format": "9:16", "number": "03", "title": "BODY ATTACK COMBO"},
+    {"name": "ex04_defence_counter", "prompt": "slip right, cross, lead hook, duck, rear hook", "duration": 20, "format": "16:9", "number": "04", "title": "SLIP AND COUNTER"},
+    {"name": "ex05_southpaw_1_2", "prompt": "southpaw jab, cross, lead uppercut", "duration": 10, "format": "9:16", "number": "05"}
+  ]
+}
