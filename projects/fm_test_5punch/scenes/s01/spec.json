@@ -1,0 +1,49 @@
+{
+  "scene_id": "s01",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 20.0,
+  "seed": 7,
+  "facing": 70.0,
+  "motion": {
+    "builder": "drill",
+    "techniques": [
+      "jab",
+      "uppercut",
+      "lead_hook",
+      "cross",
+      "liver"
+    ],
+    "stance": "orthodox",
+    "breakdown": true
+  },
+  "camera": {
+    "orbit": 8.0,
+    "push": 0.05
+  },
+  "quality": {
+    "render_scale": 100,
+    "samples": 32,
+    "raytracing": true,
+    "raytrace_scale": 2,
+    "bloom": true,
+    "lights": {
+      "FM_Key": 0.27,
+      "FM_Top": 0.7,
+      "FM_Fill": 0.15,
+      "FM_RimL": 0.75,
+      "FM_RimR": 0.75,
+      "FM_CageGlow": 0.3
+    },
+    "bloom_strength": 0.12,
+    "motion_blur": true,
+    "shadow_rays": 1,
+    "shadow_steps": 6,
+    "motion_blur_steps": 1,
+    "shutter": 0.3
+  },
+  "character": {},
+  "frames_dir": "C:\\AI-Video\\fightmotion\\projects\\fm_test_5punch\\scenes\\s01\\frames_de8d15",
+  "report": "C:\\AI-Video\\fightmotion\\projects\\fm_test_5punch\\scenes\\s01\\motion.json"
+}

@@ -1,0 +1,50 @@
+{
+  "name": "fm_test_5punch",
+  "created": "2026-12-28T23:40:38",
+  "prompt": "",
+  "format": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 20.0,
+  "preset": "quality",
+  "seed": 7,
+  "stance": "orthodox",
+  "title": "5-PUNCH COMBO DRILL",
+  "number": "01",
+  "techniques": [
+    "jab",
+    "uppercut",
+    "lead_hook",
+    "cross",
+    "liver"
+  ],
+  "reference_image": null,
+  "reference_video": null,
+  "audio": null,
+  "brand": {},
+  "scenes": [
+    {
+      "id": "s01",
+      "engine": "blender",
+      "duration": 20.0,
+      "seed": 7,
+      "motion": {
+        "builder": "drill",
+        "techniques": [
+          "jab",
+          "uppercut",
+          "lead_hook",
+          "cross",
+          "liver"
+        ],
+        "stance": "orthodox",
+        "breakdown": true
+      },
+      "camera": {
+        "orbit": 8.0,
+        "push": 0.05
+      }
+    }
+  ]
+}
