@@ -1,0 +1,22 @@
+{
+  "project": "fm_test_5punch",
+  "scene": "s01",
+  "fps": 30,
+  "frames": 600,
+  "zoom": 1.15,
+  "crop": [
+    75,
+    194,
+    938,
+    1668
+  ],
+  "source_size": [
+    1080,
+    1920
+  ],
+  "size": [
+    720,
+    1280
+  ],
+  "frames_dir": "C:\\AI-Video\\fightmotion\\projects\\fm_test_5punch\\scenes\\s01\\frames_de8d15"
+}
