@@ -1,0 +1,86 @@
+{
+  "video": "projects/fm_test_5punch/output/fm_test_5punch_9x16_quality.mp4",
+  "reference": "C:/Users/mohamed/AppData/Local/Temp/claude/s/176928605248/scratchpad/ref/reference.mp4",
+  "rows": [
+    {
+      "metric": "resolution",
+      "reference": "1080x1920",
+      "video": "1080x1920",
+      "ok": null
+    },
+    {
+      "metric": "frame rate",
+      "reference": "30/1",
+      "video": "30/1",
+      "ok": null
+    },
+    {
+      "metric": "sharpness (Laplacian variance, subject crop)",
+      "reference": 76.6,
+      "video": 362.7,
+      "ok": true
+    },
+    {
+      "metric": "luminance flicker (p99 jump)",
+      "reference": 5.766,
+      "video": 2.023,
+      "ok": true
+    },
+    {
+      "metric": "frozen frames",
+      "reference": 73,
+      "video": 0,
+      "ok": true
+    },
+    {
+      "metric": "black frames",
+      "reference": 2,
+      "video": 0,
+      "ok": true
+    },
+    {
+      "metric": "character size stability (area variation)",
+      "reference": 0.278,
+      "video": 0.077,
+      "ok": true
+    },
+    {
+      "metric": "athlete size in frame (median area)",
+      "reference": 0.0189,
+      "video": 0.0199,
+      "ok": null
+    },
+    {
+      "metric": "mean brightness (0-255)",
+      "reference": 41.98,
+      "video": 42.33,
+      "ok": true
+    },
+    {
+      "metric": "contrast (p1-p99 range)",
+      "reference": 252.8,
+      "video": 254.6,
+      "ok": true
+    },
+    {
+      "metric": "red dominance of the grade",
+      "reference": 1.491,
+      "video": 1.403,
+      "ok": true
+    },
+    {
+      "metric": "mean saturation",
+      "reference": 141.1,
+      "video": 140.1,
+      "ok": null
+    },
+    {
+      "metric": "motion energy (median frame difference)",
+      "reference": 1.948,
+      "video": 0.859,
+      "ok": null
+    }
+  ],
+  "sheet": "projects/fm_test_5punch/output\\fm_test_5punch_9x16_quality_vs_reference.jpg",
+  "behind_reference": []
+}
