@@ -14,16 +14,16 @@ import numpy as np
 
 DEFAULTS = {
     "cranium_depth": 0.085,     # centre of the cranium below the crown
-    "cranium_r": (0.084, 0.102, 0.085),
+    "cranium_r": (0.084, 0.0985, 0.085),
     "cranium_lean": 0.10,       # the crown sits further back than the face (m per m)
-    "jaw_depth": 0.150,         # centre of the jaw volume below the crown
-    "jaw_forward": 0.035,
-    "jaw_r": (0.063, 0.066, 0.070),
-    "jaw_blend": 0.045,         # fillet between cranium and jaw (this is the face plane)
+    "jaw_depth": 0.162,         # centre of the jaw volume below the crown
+    "jaw_forward": 0.044,
+    "jaw_r": (0.058, 0.056, 0.069),
+    "jaw_blend": 0.055,         # fillet between cranium and jaw (this is the face plane)
     "neck_rx": 0.0625,
-    "neck_ry": 0.076,           # at the level of the chin
-    "neck_flare": 0.22,         # the neck gets deeper towards the shoulders (m per m)
-    "neck_blend": 0.028,        # fillet under the jaw and at the nape
+    "neck_ry": 0.061,           # at the level of the chin
+    "neck_flare": 0.36,         # the neck gets deeper towards the shoulders (m per m)
+    "neck_blend": 0.034,        # fillet under the jaw and at the nape
     "scale": 1.0,
 }
 
@@ -74,7 +74,7 @@ class HeadShape:
         rx = (p["neck_rx"] + 0.5 * p["neck_flare"] * below) * s
         k = np.sqrt((rad[:, 0] / rx) ** 2 + (rad[:, 1] ** 2 + rad[:, 2] ** 2) / ry ** 2)
         neck = (k - 1.0) * np.minimum(rx, ry)
-        neck = np.maximum(neck, P[:, 2] - (self.cc[2] + 0.02))       # the column ends inside the skull
+        neck = -_smin(-neck, self.jc[2] + 0.035 * s - P[:, 2], 0.03 * s)      # the column ends inside the skull
         return _smin(d, neck, p["neck_blend"] * s)
 
     def grad(self, P, e=5e-4):

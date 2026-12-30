@@ -567,6 +567,7 @@ def build_character(char, tex):
         return t * t * (3 - 2 * t)
 
     # ---- faceless head: blend the skull into a smooth ovoid
+    sheet_head = str(char.get("head_shape", "ovoid")) == "sheet"      # the ovoid is then only the starting point
     hs = float(char.get("head_scale", 1.0))        # size of the whole head, scaled about the top of the neck
     if hs != 1.0 and "head" in H:
         for v in bm.verts:
@@ -591,6 +592,8 @@ def build_character(char, tex):
         wh = W(v, "head")
         if wh > 0.25:
             blend[v.index] = smooth01(0.25, 0.85, wh)
+            if sheet_head:                         # the underside of the jaw keeps its own surface: an ovoid folds it
+                blend[v.index] *= smooth01(hi.z - 0.215, hi.z - 0.180, v.co.z)
 
     def project(co):
         d = Vector(((co.x - c.x) / r.x, (co.y - c.y) / r.y, (co.z - c.z) / r.z))
@@ -614,8 +617,6 @@ def build_character(char, tex):
         for idx, co in new.items():
             b = blend[idx]
             bm.verts[idx].co = co.lerp(project(co), b)
-
-    sheet_head = str(char.get("head_shape", "ovoid")) == "sheet"
 
     # ---- extra muscle bulk (heroic proportions), following the skin weights
     # leg_bulk / waist_bulk scale the leg and waist part separately (leg_bulk < 0 slims the legs, waist_bulk > 0
@@ -665,7 +666,7 @@ def build_character(char, tex):
                     fixed.append((k, o.co[:]))
         pairs = np.array(pairs)
         fk = np.array([k for k, _ in fixed], dtype=np.int64); fc = np.array([q for _, q in fixed]).reshape(-1, 3)
-        for it in range(90):                             # even out the mesh and pull it onto the surface, in small steps
+        for it in range(260):                            # even out the mesh and pull it onto the surface, in small steps
             acc = np.zeros_like(P)
             np.add.at(acc, pairs[:, 0], P[pairs[:, 1]])
             if len(fk):

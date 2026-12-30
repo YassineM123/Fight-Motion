@@ -94,7 +94,7 @@
     "sculpt": 2.3,
     "relief_sharpen": 0.5,
     "relief_shading": 0.9,
-    "sleeve": 0.5,
+    "sleeve": 0.62,
     "collar": 0.55,
     "shorts_length": 0.62,
     "shorts_flare": 0.004,
@@ -110,11 +110,15 @@
     "gloves": true,
     "shin_guards": true,
     "head_scale": 0.94,
-    "head_height": 1.1,
-    "head_taper": 0.22,
-    "chin": 0.18,
+    "head_height": 0.9,
+    "head_taper": 0.0,
+    "chin": 0.0,
     "shorts_hang": 0.6,
     "shin_pad": 0.013,
-    "glove_pad": 0.015
+    "glove_pad": 0.015,
+    "head_shape": "sheet",
+    "deltoid": 0.35,
+    "shoulder_weights": 14,
+    "shirt_relax": 6
   }
 }

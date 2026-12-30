@@ -322,6 +322,12 @@ def cmd_control(a):
         log("  %s -> %s" % (s["id"], out))
 
 
+def cmd_duo(a):
+    from fm_core import duo_render
+    out, rep = duo_render.render(a.preset, a.scale, log=log)
+    return 0 if rep["verdict"] == "PASS" else 2
+
+
 def cmd_drive(a):
     from fm_core import hybrid
     out, meta = hybrid.export_drive(a.name, scene_id=a.scene, zoom=a.zoom, long_side=a.size, out=a.out, log=log)
@@ -431,6 +437,9 @@ def main(argv=None):
     p.add_argument("--engine", default="any")
     p.add_argument("--reference", help="reference clip: adds a side-by-side frame sheet and a look comparison (picture only)")
     p.set_defaults(fn=cmd_qc)
+    p = sub.add_parser("duo", help="BEGINNER VS PRO: 40 s comparison video with two athletes (continues an interrupted render)")
+    p.add_argument("--preset", default="quality"); p.add_argument("--scale", type=int, help="render size in percent, for tests")
+    p.set_defaults(fn=cmd_duo)
     p = sub.add_parser("drive", help="driving video (3D motion, no graphics) for the Kaggle / Wan Animate 2 notebook")
     p.add_argument("name"); p.add_argument("--scene"); p.add_argument("--out")
     p.add_argument("--zoom", type=float, default=1.25, help="enlarge the athlete (1.0 = the frame as rendered)")
