@@ -176,6 +176,9 @@ def scene_spec(proj, scene, sdir, quality):
             "facing": scene.get("facing", 70.0), "motion": scene["motion"], "camera": scene.get("camera", {}),
             "quality": quality, "character": scene.get("character", proj.get("character", {})),
             "frames_dir": os.path.join(sdir, "frames"), "report": os.path.join(sdir, "motion.json")}
+    override = os.path.join(ROOT, "assets", "character_override.blend")
+    if os.path.exists(override):
+        spec["character_asset"] = override
     return spec
 
 
@@ -185,7 +188,8 @@ def spec_hash(spec):
         s.pop(k, None)
     extra = "planner:%s;" % motion.PLANNER_VERSION     # a new planner changes the timing of the same spec
     m = s.get("motion", {})
-    for path in (m.get("file"), m.get("library") or motion.DEFAULT_LIBRARY, os.path.join(ROOT, "assets", "fm_base.blend")):
+    for path in (m.get("file"), m.get("library") or motion.DEFAULT_LIBRARY,
+                 os.path.join(ROOT, "assets", "fm_base.blend"), s.get("character_asset")):
         if path and os.path.exists(path):
             extra += "%s:%d:%d;" % (os.path.basename(path), os.path.getsize(path), int(os.path.getmtime(path)))
     return hashlib.sha1((json.dumps(s, sort_keys=True) + extra).encode("utf-8")).hexdigest()[:16]
@@ -240,6 +244,9 @@ def scene_variant(scene, preset):
         return "comfy"
     quality = dict(preset["blender"])
     quality.update(scene.get("quality", {}))
+    override = os.path.join(ROOT, "assets", "character_override.blend")
+    if os.path.exists(override):
+        quality["character_asset"] = [os.path.getsize(override), int(os.path.getmtime(override))]
     return hashlib.sha1(json.dumps(quality, sort_keys=True).encode("utf-8")).hexdigest()[:6]
 
 

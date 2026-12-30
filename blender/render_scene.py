@@ -49,6 +49,77 @@ TRACKED = ("pelvis", "head", "thigh_l", "thigh_r", "upperarm_l", "upperarm_r", "
            "calf_l", "calf_r", "foot_l", "foot_r", "ball_l", "ball_r")
 CORE = ("pelvis", "head", "calf_l", "calf_r", "foot_l", "foot_r")
 
+RECONSTRUCTED_BONES = (
+    ("Hips", "pelvis"), ("Spine", "spine_01"), ("Spine1", "spine_02"),
+    ("Spine2", "spine_03"), ("Neck", "neck_01"), ("Head", "head"),
+    ("LeftShoulder", "clavicle_l"), ("LeftArm", "upperarm_l"),
+    ("LeftForeArm", "lowerarm_l"), ("LeftHand", "hand_l"),
+    ("RightShoulder", "clavicle_r"), ("RightArm", "upperarm_r"),
+    ("RightForeArm", "lowerarm_r"), ("RightHand", "hand_r"),
+    ("LeftUpLeg", "thigh_l"), ("LeftLeg", "calf_l"),
+    ("LeftFoot", "foot_l"), ("LeftToeBase", "ball_l"),
+    ("RightUpLeg", "thigh_r"), ("RightLeg", "calf_r"),
+    ("RightFoot", "foot_r"), ("RightToeBase", "ball_r"),
+)
+
+
+def attach_reconstructed_character(scene, asset):
+    """Append the packed user character; keep FM_Rig as the motion source."""
+    names = {"FightMotion_Rig", "FightMotion | multi-view reconstructed character"}
+    with bpy.data.libraries.load(asset, link=False) as (source, target):
+        missing = names.difference(source.objects)
+        if missing:
+            raise RuntimeError("Character asset is missing objects: %s" % sorted(missing))
+        target.objects = [n for n in source.objects if n in names]
+    for ob in target.objects:
+        scene.collection.objects.link(ob)
+    new_arm = bpy.data.objects["FightMotion_Rig"]
+    new_mesh = bpy.data.objects["FightMotion | multi-view reconstructed character"]
+    if new_mesh.parent != new_arm or not any(m.type == 'ARMATURE' and m.object == new_arm for m in new_mesh.modifiers):
+        raise RuntimeError("Reconstructed character is not bound to its rig")
+    for mod in new_mesh.modifiers:
+        if mod.type == 'ARMATURE':
+            mod.use_deform_preserve_volume = True
+    for ob in bpy.data.collections["FM_Character"].all_objects:
+        if ob.type == 'MESH':
+            ob.hide_render = True
+    for ob in scene.objects:
+        if ob.name.startswith("FM_Print_"):
+            ob.hide_render = True
+    new_arm.hide_render = True
+    return new_arm
+
+
+def retarget_reconstructed(scene, source_arm, target_arm, n_frames):
+    """Transfer rest-relative pose transforms, accounting for different T poses."""
+    target_arm.matrix_world = source_arm.matrix_world.copy()
+    if target_arm.animation_data:
+        target_arm.animation_data_clear()
+    for target_name, source_name in RECONSTRUCTED_BONES:
+        if source_name not in source_arm.pose.bones or target_name not in target_arm.pose.bones:
+            raise RuntimeError("Missing retarget bone %s -> %s" % (source_name, target_name))
+        target_arm.pose.bones[target_name].rotation_mode = 'QUATERNION'
+    source_rest_inverse = {s: source_arm.data.bones[s].matrix_local.inverted()
+                           for _, s in RECONSTRUCTED_BONES}
+    target_rest = {t: target_arm.data.bones[t].matrix_local.copy()
+                   for t, _ in RECONSTRUCTED_BONES}
+    for frame_no in range(1, n_frames + 1):
+        scene.frame_set(frame_no)
+        poses = {t: source_arm.pose.bones[s].matrix.copy() @ source_rest_inverse[s] @ target_rest[t]
+                 for t, s in RECONSTRUCTED_BONES}
+        for target_name, _ in RECONSTRUCTED_BONES:
+            pb = target_arm.pose.bones[target_name]
+            pb.matrix = poses[target_name]
+            if target_name != "Hips":
+                # Rest joint centres differ between the two skeletons. Keep
+                # the target joints attached to their own parent bones.
+                pb.location = (0.0, 0.0, 0.0)
+            bpy.context.view_layer.update()
+            pb.keyframe_insert("location", frame=frame_no)
+            pb.keyframe_insert("rotation_quaternion", frame=frame_no)
+            pb.keyframe_insert("scale", frame=frame_no)
+    print("FM_RETARGETED %d frames to reconstructed character" % n_frames)
+
 
 def joints_world(rig, Hd, M, head_top):
     """Key joint positions in world space for one solved pose."""
@@ -254,6 +325,7 @@ def main():
     scene = bpy.context.scene
     arm = bpy.data.objects["FM_Rig"]
     rig = fm_rig.Rig(arm)
+    reconstructed_arm = attach_reconstructed_character(scene, spec["character_asset"]) if spec.get("character_asset") else None
     fps = int(spec.get("fps", 30))
     duration = float(spec["duration"])
     n_frames = int(round(duration * fps))
@@ -280,6 +352,8 @@ def main():
     pose_at = build_timeline(spec)
     facing = float(spec.get("facing", 55.0))
     arm.rotation_euler = (0.0, 0.0, math.radians(facing))
+    if reconstructed_arm:
+        reconstructed_arm.rotation_euler = arm.rotation_euler
     if arm.animation_data:
         arm.animation_data_clear()
     keyed = rig.animated_bones()
@@ -295,6 +369,8 @@ def main():
         track.append(joints_world(rig, Hd, M, head_top))
         track_arm.append({n: Hd[n].copy() for n in TRACKED})
     print("FM_BAKED %d frames in %.1fs" % (n_frames, time.time() - t_bake))
+    if reconstructed_arm:
+        retarget_reconstructed(scene, arm, reconstructed_arm, n_frames)
 
     cam = scene.camera
     aspect = spec["width"] / spec["height"]

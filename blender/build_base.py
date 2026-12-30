@@ -774,13 +774,13 @@ def build_character(char, tex):
     # key, object, thickness, material, rounded edge (0-1), piping rings, smoothing under the pad
     gear_specs = [
         ("shirt", "FM_Shirt", 0.0045, mat_projected_apparel("FM_ShirtMat", tex["apparel_front.png"], tex["apparel_back.png"],
-                                                            rough=0.55, sheen=0.04, weave=0.25), 0.0, (), 0),
+                                                            rough=0.72, sheen=0.08, weave=0.65, wrinkle=0.25), 0.0, (), 0),
         ("shorts", "FM_Shorts", 0.004, mat_projected_apparel("FM_ShortsMat", tex["shorts.png"], tex["shorts_back.png"],
-                                                             rough=0.5, sheen=0.05, weave=0.5, wrinkle=1.0), 0.0, (), 24),
-        ("gloves", "FM_Gloves", float(char.get("glove_pad", 0.011)), mat_accent("FM_GloveMat", black, red, rough=0.38, coat=0.25), 0.5, (), 0),
+                                                             rough=0.65, sheen=0.06, weave=0.65, wrinkle=1.0), 0.0, (), 24),
+        ("gloves", "FM_Gloves", float(char.get("glove_pad", 0.011)), mat_accent("FM_GloveMat", black, red, rough=0.48, coat=0.18), 0.5, (), 0),
         ("strap", "FM_Strap", 0.0035, mat_accent("FM_StrapMat", black, red, rough=0.6, sheen=0.03), 0.0, (), 4),
-        ("instep", "FM_Instep", 0.010, mat_accent("FM_InstepMat", black, red, rough=0.36, coat=0.3), 0.6, (1,), 6),
-        ("shin", "FM_Shin", float(char.get("shin_pad", 0.019)), mat_accent("FM_ShinMat", black, red, rough=0.36, coat=0.3), 0.65, (1,), 10),
+        ("instep", "FM_Instep", 0.010, mat_accent("FM_InstepMat", black, red, rough=0.5, coat=0.15), 0.6, (1,), 6),
+        ("shin", "FM_Shin", float(char.get("shin_pad", 0.019)), mat_accent("FM_ShinMat", black, red, rough=0.5, coat=0.15), 0.65, (1,), 10),
     ]
     made = []
     for key, name, thick, mat, rounded, piping, relax in gear_specs:

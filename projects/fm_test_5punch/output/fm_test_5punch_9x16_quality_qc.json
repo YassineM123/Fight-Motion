@@ -1,5 +1,5 @@
 {
-  "file": "projects/fm_test_5punch/output/fm_test_5punch_9x16_quality.mp4",
+  "file": "C:\\AI-Video\\fightmotion\\projects\\fm_test_5punch\\output\\fm_test_5punch_9x16_quality.mp4",
   "verdict": "PASS",
   "failed": 0,
   "warnings": 0,
@@ -15,7 +15,7 @@
     "frames": 600,
     "duration": 20.0,
     "container_duration": 20.0,
-    "bit_rate": 5407434,
+    "bit_rate": 5381883,
     "audio": [],
     "format": "mov,mp4,m4a,3gp,3g2,mj2"
   },
@@ -93,7 +93,7 @@
     {
       "check": "luminance flicker (p99 jump, 0-255)",
       "ok": true,
-      "value": 2.023,
+      "value": 2.029,
       "expected": "< 3.0",
       "severity": "fail"
     },
@@ -107,7 +107,7 @@
     {
       "check": "sharpness (Laplacian variance, subject crop)",
       "ok": true,
-      "value": 362.7,
+      "value": 374.8,
       "expected": "> 25",
       "severity": "warn"
     },
@@ -121,24 +121,344 @@
     {
       "check": "character consistency (visible-body area variation)",
       "ok": true,
-      "value": 0.077,
+      "value": 0.078,
       "expected": "< 0.45",
       "severity": "warn"
     },
     {
       "check": "subject position stable (max centroid jump / frame)",
       "ok": true,
-      "value": 0.0351,
+      "value": 0.034,
       "expected": "< 0.08",
       "severity": "warn"
+    },
+    {
+      "check": "[s01] full body inside frame",
+      "ok": true,
+      "value": "u 0.20-0.85, v 0.35-0.77",
+      "expected": "0.02-0.98",
+      "severity": "fail"
+    },
+    {
+      "check": "[s01] feet never below the floor",
+      "ok": true,
+      "value": -0.0,
+      "expected": "> -0.012 m",
+      "severity": "fail"
+    },
+    {
+      "check": "[s01] planted feet do not slide",
+      "ok": true,
+      "value": 0.00363,
+      "expected": "< 0.004 m/frame",
+      "severity": "fail"
+    },
+    {
+      "check": "[s01] peak hand speed plausible",
+      "ok": true,
+      "value": 9.64,
+      "expected": "2-16 m/s",
+      "severity": "warn"
+    },
+    {
+      "check": "[s01] no joint pops (hips, head, knees, ankles)",
+      "ok": true,
+      "value": 0.096,
+      "expected": "< 0.12 m between frames",
+      "severity": "fail"
+    },
+    {
+      "check": "[s01] baked animation matches the planned motion",
+      "ok": true,
+      "value": 1.020267174757939e-06,
+      "expected": "< 1e-3 m",
+      "severity": "fail"
+    },
+    {
+      "check": "[s01] elbow / knee angles within anatomical range",
+      "ok": true,
+      "value": "elbow 38-158, knee 101-151",
+      "expected": "elbow 20-179.5, knee 40-179.5",
+      "severity": "fail"
+    },
+    {
+      "check": "[s01] bone lengths constant (no morphing)",
+      "ok": true,
+      "value": 6.555763541471471e-07,
+      "expected": "< 1e-4 m",
+      "severity": "fail"
     }
   ],
-  "motion": {},
+  "motion": {
+    "s01": {
+      "scene": "s01",
+      "frames": 600,
+      "fps": 30,
+      "min_foot_z": -3.725290298461914e-08,
+      "max_planted_slide": 0.0036313299191149404,
+      "peak_hand_speed": 9.635117235530414,
+      "max_joint_jump": 0.096027188897025,
+      "max_joint_jump_at": [
+        "calf_r",
+        315
+      ],
+      "min_elbow_deg": 37.890710062172104,
+      "max_elbow_deg": 157.59209411586878,
+      "min_knee_deg": 101.07171182831216,
+      "max_knee_deg": 151.34573585573037,
+      "framing": {
+        "min_u": 0.20495995333793396,
+        "max_u": 0.8539403821943448,
+        "min_v": 0.351129721140552,
+        "max_v": 0.7746517853018411
+      },
+      "has_strikes": true,
+      "max_solver_error": 1.020267174757939e-06,
+      "max_bone_length_error": 6.555763541471471e-07,
+      "timeline": {
+        "events": [
+          {
+            "id": "jab",
+            "label": "JAB",
+            "t0": 0.8,
+            "t_impact": 1.0181818181818183,
+            "t1": 1.9045454545454543,
+            "phase": "breakdown",
+            "index": 0
+          },
+          {
+            "id": "uppercut",
+            "label": "UPPERCUT",
+            "t0": 2.2545454545454544,
+            "t_impact": 2.745454545454545,
+            "t1": 3.759090909090909,
+            "phase": "breakdown",
+            "index": 1
+          },
+          {
+            "id": "lead_hook",
+            "label": "LEAD HOOK",
+            "t0": 4.1090909090909085,
+            "t_impact": 4.563636363636363,
+            "t1": 5.577272727272727,
+            "phase": "breakdown",
+            "index": 2
+          },
+          {
+            "id": "cross",
+            "label": "CROSS",
+            "t0": 5.927272727272727,
+            "t_impact": 6.236363636363636,
+            "t1": 7.25,
+            "phase": "breakdown",
+            "index": 3
+          },
+          {
+            "id": "liver",
+            "label": "LIVER",
+            "t0": 7.6,
+            "t_impact": 8.09090909090909,
+            "t1": 9.14090909090909,
+            "phase": "breakdown",
+            "index": 4
+          },
+          {
+            "id": "jab",
+            "label": "JAB",
+            "t0": 9.49090909090909,
+            "t_impact": 9.61090909090909,
+            "t1": 9.65090909090909,
+            "phase": "repeat",
+            "index": 0
+          },
+          {
+            "id": "uppercut",
+            "label": "UPPERCUT",
+            "t0": 9.68590909090909,
+            "t_impact": 9.963382676531356,
+            "t1": 10.013382676531357,
+            "phase": "repeat",
+            "index": 1
+          },
+          {
+            "id": "lead_hook",
+            "label": "LEAD HOOK",
+            "t0": 10.048382676531357,
+            "t_impact": 10.298382676531357,
+            "t1": 10.348382676531358,
+            "phase": "repeat",
+            "index": 2
+          },
+          {
+            "id": "cross",
+            "label": "CROSS",
+            "t0": 10.383382676531358,
+            "t_impact": 10.553382676531358,
+            "t1": 10.603382676531359,
+            "phase": "repeat",
+            "index": 3
+          },
+          {
+            "id": "liver",
+            "label": "LIVER",
+            "t0": 10.638382676531359,
+            "t_impact": 10.908382676531359,
+            "t1": 11.238382676531359,
+            "phase": "repeat",
+            "index": 4
+          },
+          {
+            "id": "jab",
+            "label": "JAB",
+            "t0": 11.78838267653136,
+            "t_impact": 11.908382676531359,
+            "t1": 11.94838267653136,
+            "phase": "repeat",
+            "index": 0
+          },
+          {
+            "id": "uppercut",
+            "label": "UPPERCUT",
+            "t0": 11.98338267653136,
+            "t_impact": 12.260256824377741,
+            "t1": 12.310256824377742,
+            "phase": "repeat",
+            "index": 1
+          },
+          {
+            "id": "lead_hook",
+            "label": "LEAD HOOK",
+            "t0": 12.345256824377742,
+            "t_impact": 12.595256824377742,
+            "t1": 12.645256824377743,
+            "phase": "repeat",
+            "index": 2
+          },
+          {
+            "id": "cross",
+            "label": "CROSS",
+            "t0": 12.680256824377743,
+            "t_impact": 12.850256824377743,
+            "t1": 12.900256824377744,
+            "phase": "repeat",
+            "index": 3
+          },
+          {
+            "id": "liver",
+            "label": "LIVER",
+            "t0": 12.935256824377744,
+            "t_impact": 13.205256824377743,
+            "t1": 13.535256824377743,
+            "phase": "repeat",
+            "index": 4
+          },
+          {
+            "id": "jab",
+            "label": "JAB",
+            "t0": 14.085256824377744,
+            "t_impact": 14.205256824377743,
+            "t1": 14.245256824377744,
+            "phase": "repeat",
+            "index": 0
+          },
+          {
+            "id": "uppercut",
+            "label": "UPPERCUT",
+            "t0": 14.280256824377744,
+            "t_impact": 14.557698691376954,
+            "t1": 14.607698691376955,
+            "phase": "repeat",
+            "index": 1
+          },
+          {
+            "id": "lead_hook",
+            "label": "LEAD HOOK",
+            "t0": 14.642698691376955,
+            "t_impact": 14.892698691376955,
+            "t1": 14.942698691376956,
+            "phase": "repeat",
+            "index": 2
+          },
+          {
+            "id": "cross",
+            "label": "CROSS",
+            "t0": 14.977698691376956,
+            "t_impact": 15.147698691376956,
+            "t1": 15.197698691376957,
+            "phase": "repeat",
+            "index": 3
+          },
+          {
+            "id": "liver",
+            "label": "LIVER",
+            "t0": 15.232698691376957,
+            "t_impact": 15.502698691376956,
+            "t1": 15.832698691376956,
+            "phase": "repeat",
+            "index": 4
+          },
+          {
+            "id": "jab",
+            "label": "JAB",
+            "t0": 16.382698691376955,
+            "t_impact": 16.502698691376956,
+            "t1": 16.542698691376955,
+            "phase": "repeat",
+            "index": 0
+          },
+          {
+            "id": "uppercut",
+            "label": "UPPERCUT",
+            "t0": 16.577698691376956,
+            "t_impact": 16.855353535527637,
+            "t1": 16.905353535527638,
+            "phase": "repeat",
+            "index": 1
+          },
+          {
+            "id": "lead_hook",
+            "label": "LEAD HOOK",
+            "t0": 16.94035353552764,
+            "t_impact": 17.19035353552764,
+            "t1": 17.24035353552764,
+            "phase": "repeat",
+            "index": 2
+          },
+          {
+            "id": "cross",
+            "label": "CROSS",
+            "t0": 17.27535353552764,
+            "t_impact": 17.44535353552764,
+            "t1": 17.495353535527638,
+            "phase": "repeat",
+            "index": 3
+          },
+          {
+            "id": "liver",
+            "label": "LIVER",
+            "t0": 17.530353535527638,
+            "t_impact": 17.800353535527638,
+            "t1": 18.13035353552764,
+            "phase": "repeat",
+            "index": 4
+          }
+        ],
+        "repeat_start": 9.49090909090909,
+        "order": [
+          "jab",
+          "uppercut",
+          "lead_hook",
+          "cross",
+          "liver"
+        ]
+      }
+    }
+  },
   "frame_stats": {
-    "mean_luma": 42.33,
-    "median_frame_diff": 0.859,
-    "median_sharpness": 362.7,
+    "mean_luma": 42.77,
+    "median_frame_diff": 0.853,
+    "median_sharpness": 374.8,
     "frozen_frames": 0
   },
-  "contact_sheet": "projects/fm_test_5punch/output\\fm_test_5punch_9x16_quality_contact_sheet.jpg"
+  "contact_sheet": "C:\\AI-Video\\fightmotion\\projects\\fm_test_5punch\\output\\fm_test_5punch_9x16_quality_contact_sheet.jpg"
 }
