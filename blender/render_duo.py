@@ -102,7 +102,8 @@ def build_octagon():
         add_quad("FM_DuoFence%d" % i, (x, y), (x2, y2), 0.34, top - 0.03, fence)
     # light panels on the back wall behind the cage: depth without any lettering
     for i, x in enumerate((-6.6, -3.3, 3.3, 6.6)):
-        add_box("FM_DuoWallBar%d" % i, (0.055, 0.05, 2.9), (x, 11.95, 2.95), neon)
+        foot = 2.39 if abs(x) > 4 else 1.5   # the outer bars end behind the rail, not in the mesh below it
+        add_box("FM_DuoWallBar%d" % i, (0.055, 0.05, 4.4 - foot), (x, 11.95, (4.4 + foot) / 2), neon)
     # thin floor line between the two halves of the picture
     add_box("FM_DuoDivider", (0.022, 5.0, 0.004), (0.0, 2.2, 0.002), led)
 
@@ -126,6 +127,9 @@ def light_athletes(quality):
     fill.data.specular_factor = 0.3
     back = add_area("DUO_Back", (0, 5.0, 4.4), (0, 4.0, 0), 210 * k.get("back", 1.0), RED, 6.0)
     back.data.specular_factor = 0.1
+    # every light is large and soft: finer shadow texels than this only overflow the shadow memory (missing shadows, flicker)
+    for li in bpy.data.lights:
+        li.shadow_maximum_resolution = max(li.shadow_maximum_resolution, float(quality.get("duo_shadow_res", 0.004)))
 
 
 # --------------------------------------------------------------------------- props
@@ -216,8 +220,8 @@ def animate_props(scripts, reach, n, fps, facing):
     info = {}
     for who in ("beginner", "pro"):
         p = Vector((*duo.LAYOUT[who], 0.0))
-        # the face of the dummy sits exactly where the pro's knuckles arrive; both athletes get the same distance
-        d = reach["pro"]["fwd"] + 0.103 - 0.012
+        # the face of the dummy sits exactly where the knuckles of the first jab arrive
+        d = reach[who]["fwd"] + 0.103 - 0.012
         side = Vector((-fwd.y, fwd.x, 0.0)) * reach["pro"]["left"]
         c = p + fwd * d + side
         root, tilt = build_dummy("DUO_Dummy_" + who, (c.x, c.y), facing, duo.DUMMY["head_z"])

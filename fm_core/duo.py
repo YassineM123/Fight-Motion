@@ -159,10 +159,10 @@ def pro_script(lib):
     # 3 - jab: hip, shoulder, hand; chin behind the shoulder, the rear hand stays home, back on the same line
     J = merge(G, {"pelvis": {"pos": [0.0, 0.065, -0.09], "yaw": -47, "pitch": 5}, "chest": {"yaw": -16, "pitch": 9},
                   "head": {"yaw": -8, "pitch": 11},
-                  "arm_l": {"at": {"space": "punch", "l": 0.03, "u": DUMMY["head_z"] - 0.055, "ext": 0.965}, "elbow": 52,
+                  "arm_l": {"at": {"space": "punch", "l": 0.03, "u": DUMMY["head_z"] - 0.055, "ext": 0.985}, "elbow": 52,
                             "pron": 88, "shrug": 16, "protract": 20},
                   "leg_l": {"pos": [0.15, 0.345, 0.0], "yaw": -12}, "leg_r": {"heel": 34}})
-    J["arm_l"]["at"] = {"space": "punch", "l": 0.03, "u": DUMMY["head_z"] - 0.055, "ext": 0.965}
+    J["arm_l"]["at"] = {"space": "punch", "l": 0.03, "u": DUMMY["head_z"] - 0.055, "ext": 0.985}
     for t in (13.55, 15.05, 16.55, 16.98, 18.35):
         S.hold(t - 0.17) if S.keys[-1]["t"] < t - 0.20 else None
         S.key(t, J, "snap", 0.06, 0.15).key(t + 0.05, J, "linear", 0.0, 0.15)
@@ -235,15 +235,15 @@ def beginner_script(lib):
     # 3 - jab: arm only, falling in behind it, chin up, the other hand drops, slow and low on the way back
     wind = merge(B, {"pelvis": {"pos": [0.0, -0.05, -0.012], "yaw": 4, "pitch": -6}, "chest": {"yaw": 12, "pitch": -6},
                      "arm_l": {"at": {"space": "chest", "pos": [0.31, 0.12, -0.20]}, "elbow": 62}})
-    hit = merge(B, {"pelvis": {"pos": [0.03, 0.19, -0.05], "yaw": -30, "pitch": 13, "roll": 2},
-                    "chest": {"yaw": -16, "pitch": 15, "roll": 5}, "head": {"yaw": 4, "pitch": -2, "roll": 4},
+    hit = merge(B, {"pelvis": {"pos": [0.03, 0.13, -0.035], "yaw": -34, "pitch": 9, "roll": 2},
+                    "chest": {"yaw": -20, "pitch": 9, "roll": 4}, "head": {"yaw": 4, "pitch": -6, "roll": 4},
                     "arm_l": {"elbow": 82, "pron": 60, "shrug": 4, "protract": 12},
                     "arm_r": {"at": {"space": "chest", "pos": [-0.36, -0.02, -0.46]}, "elbow": 45},
                     "leg_l": {"pos": [0.085, 0.15, 0.0], "heel": 14}, "leg_r": {"heel": 46}})
     stumble = merge(B, {"pelvis": {"pos": [0.03, 0.17, -0.06], "yaw": -8, "pitch": 9, "roll": 5}, "chest": {"pitch": 11, "roll": 7},
                         "arm_l": {"at": {"space": "chest", "pos": [0.28, 0.33, -0.34]}}, "arm_r": {"at": {"space": "chest", "pos": [-0.36, 0.16, -0.34]}},
                         "leg_l": {"pos": [0.085, 0.15, 0.0]}, "leg_r": {"pos": [-0.06, 0.13, 0.0], "yaw": -4}})
-    for t, lat, up in ((13.75, 0.11, -0.03), (15.85, -0.02, 0.03), (17.75, 0.13, -0.06)):
+    for t, lat, up in ((13.75, 0.10, -0.07), (15.85, 0.05, -0.11), (17.75, 0.12, -0.05)):
         S.hold(t - 0.62) if S.keys[-1]["t"] < t - 0.63 else None
         h = copy.deepcopy(hit)
         h["arm_l"]["at"] = {"space": "punch", "l": lat, "u": DUMMY["head_z"] + up, "ext": 0.985}
