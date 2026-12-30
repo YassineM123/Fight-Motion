@@ -231,7 +231,7 @@ def animate_props(scripts, reach, n, fps, facing):
             root.location.z = -2.05 * h
             root.keyframe_insert("location", index=2, frame=f)
             b, s = duo.dummy_tilt(t, scripts[who].events)
-            tilt.rotation_euler = (math.radians(b), math.radians(s), 0.0)       # (the dummy looks back at the athlete)
+            tilt.rotation_euler = (math.radians(-b), math.radians(s), 0.0)      # (it faces the athlete: minus = away from the punch)
             tilt.keyframe_insert("rotation_euler", frame=f)
             hide = h > 0.9995
             if f == 1 or hide != last_hide:
