@@ -280,7 +280,7 @@ def smooth_normals(mesh, co, iters=6):
     return nrm / np.maximum(np.linalg.norm(nrm, axis=1), 1e-12)[:, None]
 
 
-def sculpt_muscles(mesh, body, H, T, amount=1.0):
+def sculpt_muscles(mesh, body, H, T, amount=1.0, deltoid=1.0):
     """Stylised anatomical sculpt on top of the MakeHuman body: raises the muscle bellies and cuts the grooves
     between them, so the athlete reads as sculpted instead of as a smooth mannequin."""
     import numpy as np
@@ -348,6 +348,8 @@ def sculpt_muscles(mesh, body, H, T, amount=1.0):
             rad = p - np.outer(t * L, a)
             th = np.degrees(np.arctan2(rad @ lat, rad @ f))
             for (t0, st, th0, sth, mm, pw) in specs:
+                if bone == "upperarm" and t0 < 0.45:        # the deltoid and its grooves sit under the sleeve
+                    mm = mm * deltoid
                 dth = ((th - th0 + 180.0) % 360.0 - 180.0) / sth
                 disp += masks[bone] * (mm * 0.001) * np.exp(-np.abs((t - t0) / st) ** pw) * np.exp(-np.abs(dth) ** pw)
     trunk = W("spine_01", "spine_02", "spine_03", "pelvis", "clavicle_l", "clavicle_r", "neck_01")
@@ -360,6 +362,44 @@ def sculpt_muscles(mesh, body, H, T, amount=1.0):
     mesh.vertices.foreach_set("co", co.ravel())
     mesh.update()
     print("FM_SCULPT %d vertices, max +%.1f mm / %.1f mm" % (n, disp.max() * amount * 1000, disp.min() * amount * 1000))
+
+
+def soften_shoulder_weights(mesh, body, H, iters):
+    """Spreads the skin weights between trunk, collar bone and upper arm over a wider band. With the narrow band
+    of the base rig the shoulder turns into a hard ball as soon as the arm leaves the rest pose."""
+    import numpy as np
+    groups = ["spine_02", "spine_03", "clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r", "neck_01"]
+    gi = {g.name: g.index for g in body.vertex_groups}
+    pos = {gi[g]: k for k, g in enumerate(groups)}
+    n = len(mesh.vertices)
+    co = np.array([v.co[:] for v in mesh.vertices])
+    w = np.zeros((n, len(groups)))
+    for v in mesh.vertices:
+        for g in v.groups:
+            if g.group in pos:
+                w[v.index, pos[g.group]] = g.weight
+    total = w.sum(1)
+    amount = np.zeros(n)
+    for s in "lr":
+        d = np.linalg.norm(co - np.array(H["upperarm_" + s][:]), axis=1)
+        amount = np.maximum(amount, np.clip((0.20 - d) / 0.07, 0.0, 1.0))
+    amount *= total > 0.98                                      # (forearm and neck blends are left alone)
+    ed = np.array([e.vertices[:] for e in mesh.edges], dtype=np.int64)
+    deg = np.zeros(n); np.add.at(deg, ed[:, 0], 1); np.add.at(deg, ed[:, 1], 1)
+    for _ in range(iters):
+        acc = np.zeros_like(w)
+        np.add.at(acc, ed[:, 0], w[ed[:, 1]]); np.add.at(acc, ed[:, 1], w[ed[:, 0]])
+        w += (acc / np.maximum(deg, 1)[:, None] - w) * (0.5 * amount)[:, None]
+    w *= (total / np.maximum(w.sum(1), 1e-9))[:, None]
+    touched = np.where(amount > 0)[0]
+    for k, g in enumerate(groups):
+        vg = body.vertex_groups[g]
+        for i in touched:
+            if w[i, k] > 0.002:
+                vg.add([int(i)], float(w[i, k]), 'REPLACE')
+            else:
+                vg.remove([int(i)])
+    print("FM_SHOULDER_WEIGHTS %d vertices" % len(touched))
 
 
 def add_relief(mesh, body, sharpen=0.0, name="fm_relief"):
@@ -509,7 +549,9 @@ def build_character(char, tex):
         bpy.ops.object.modifier_apply(modifier=sm.name)
         mesh = body.data
     if float(char.get("sculpt", 0.0)) > 0:
-        sculpt_muscles(mesh, body, H, T, float(char.get("sculpt", 0.0)))
+        sculpt_muscles(mesh, body, H, T, float(char.get("sculpt", 0.0)), float(char.get("deltoid", 1.0)))
+    if int(char.get("shoulder_weights", 0)) > 0:
+        soften_shoulder_weights(mesh, body, H, int(char["shoulder_weights"]))
 
     bm = bmesh.new(); bm.from_mesh(mesh)
     bm.verts.ensure_lookup_table()
@@ -573,6 +615,8 @@ def build_character(char, tex):
             b = blend[idx]
             bm.verts[idx].co = co.lerp(project(co), b)
 
+    sheet_head = str(char.get("head_shape", "ovoid")) == "sheet"
+
     # ---- extra muscle bulk (heroic proportions), following the skin weights
     # leg_bulk / waist_bulk scale the leg and waist part separately (leg_bulk < 0 slims the legs, waist_bulk > 0
     # fills the waist): heavy thighs under a thin waist read as a cartoon, not as an athlete.
@@ -593,6 +637,46 @@ def build_character(char, tex):
         for idx, d in push.items():
             bm.verts[idx].co += d
     bm.normal_update()
+
+    # ---- the head of the character sheet: cranium, jaw and neck as one surface (blender/head_shape.py)
+    if sheet_head:
+        import numpy as np
+        from head_shape import HeadShape
+        crown = max(v.co.z for v in bm.verts)
+        shape = HeadShape((0.0, c.y, crown), H["neck_01"][:], H["head"][:], char.get("head_params"))
+        chin_z, base_z = crown - 0.222, H["neck_01"].z - 0.005
+        nb_w = {}
+        for v in bm.verts:
+            w = W(v, "head", "neck_01")
+            if w > 0.05:                                # fades out where the neck runs into chest and shoulders
+                nb_w[v.index] = smooth01(0.35, 0.95, w) * (1.0 if v.co.z > chin_z else smooth01(base_z, chin_z - 0.01, v.co.z))
+        idx = [i for i, w in nb_w.items() if w > 0.001]
+        w = np.array([nb_w[i] for i in idx])[:, None]
+        slot = {i: k for k, i in enumerate(idx)}
+        P = np.array([bm.verts[i].co[:] for i in idx])
+        fixed, pairs, deg = [], [], np.zeros(len(idx))
+        for k, i in enumerate(idx):
+            for e in bm.verts[i].link_edges:
+                o = e.other_vert(bm.verts[i])
+                deg[k] += 1
+                if o.index in slot:
+                    pairs.append((k, slot[o.index]))
+                else:
+                    fixed.append((k, o.co[:]))
+        pairs = np.array(pairs)
+        fk = np.array([k for k, _ in fixed], dtype=np.int64); fc = np.array([q for _, q in fixed]).reshape(-1, 3)
+        for it in range(90):                             # even out the mesh and pull it onto the surface, in small steps
+            acc = np.zeros_like(P)
+            np.add.at(acc, pairs[:, 0], P[pairs[:, 1]])
+            if len(fk):
+                np.add.at(acc, fk, fc)
+            P = P + (acc / deg[:, None] - P) * 0.5
+            P = P + (shape.project(P, 2) - P) * w * min(1.0, 0.15 + it / 40.0)
+        for k, i in enumerate(idx):
+            bm.verts[i].co = P[k]
+        bm.normal_update()
+        print("FM_HEAD sheet shape, %d vertices, max distance to surface %.2f mm" % (
+            len(idx), 1000 * float(np.abs(shape.sdf(P[w[:, 0] > 0.99])).max())))
 
     # ---- per-vertex facts used to cut the garments out of the body surface
     sh = {s: H["upperarm_" + s] for s in "lr"}
@@ -774,7 +858,8 @@ def build_character(char, tex):
     # key, object, thickness, material, rounded edge (0-1), piping rings, smoothing under the pad
     gear_specs = [
         ("shirt", "FM_Shirt", 0.0045, mat_projected_apparel("FM_ShirtMat", tex["apparel_front.png"], tex["apparel_back.png"],
-                                                            rough=0.72, sheen=0.08, weave=0.65, wrinkle=0.25), 0.0, (), 0),
+                                                            rough=0.72, sheen=0.08, weave=0.65, wrinkle=0.25), 0.0, (),
+         int(char.get("shirt_relax", 0))),
         ("shorts", "FM_Shorts", 0.004, mat_projected_apparel("FM_ShortsMat", tex["shorts.png"], tex["shorts_back.png"],
                                                              rough=0.65, sheen=0.06, weave=0.65, wrinkle=1.0), 0.0, (), 24),
         ("gloves", "FM_Gloves", float(char.get("glove_pad", 0.011)), mat_accent("FM_GloveMat", black, red, rough=0.48, coat=0.18), 0.5, (), 0),
