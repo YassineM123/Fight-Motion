@@ -1,0 +1,31 @@
+{
+ "spec": {
+  "height": 185.0,
+  "shoulder": 53.0,
+  "chest": 112.0,
+  "waist": 82.0,
+  "biceps": 41.0,
+  "inseam": 87.0,
+  "head": 23.0,
+  "foot": 28.0,
+  "span": 190.0
+ },
+ "measured": {
+  "chest": 112.0,
+  "chest_z": 1.38,
+  "waist": 82.0,
+  "waist_z": 1.15,
+  "upperarm": 41.01,
+  "lowerarm": 34.99,
+  "thigh": 60.5,
+  "calf": 43.52,
+  "height": 185.04,
+  "inseam": 87.04,
+  "head": 23.17,
+  "foot": 27.97,
+  "span": 190.14,
+  "shoulder": 48.03,
+  "deltoid_to_deltoid": 62.47,
+  "neck": 44.5
+ }
+}

@@ -1,0 +1,12 @@
+VERSION 1
+
+3c580c50-8f6f-5cf7-97bc-5d736b5c30d0:FightMotion/Idle:FightMotion-Idle
+eab579be-fd52-5131-90c7-5dc321c9e238:FightMotion/Guard:FightMotion-Guard
+4ef50078-c89b-5e98-8f6a-14daab07bbea:FightMotion/Boxing:FightMotion-Boxing
+832911ad-9637-5c86-b1db-9ec28995d7eb:FightMotion/Kickboxing:FightMotion-Kickboxing
+643faa18-480b-5dbd-8a22-7de3a21f49c0:FightMotion/MMA:FightMotion-MMA
+f5a04f46-091c-5404-b135-d22353e0e382:FightMotion/Defense:FightMotion-Defense
+2e538387-04d1-5174-97c5-a3a5c837f969:FightMotion/Footwork:FightMotion-Footwork
+c9fee107-2188-5dcb-ae7a-c02307de1772:FightMotion/Reactions:FightMotion-Reactions
+5e370168-38c5-5ed5-8675-2f8cfda591d4:FightMotion/Falls:FightMotion-Falls
+f1a3f8f1-6414-54c5-8626-b96659108b6d:FightMotion/Recovery:FightMotion-Recovery

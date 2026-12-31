@@ -13,7 +13,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 VIEWS = (("FRONT", 0), ("3/4", 35), ("SIDE", 90), ("BACK", 180))
-CELL = 1.7
+CELL = 1.85
 ROW_Y = 60.0
 
 
@@ -26,7 +26,7 @@ def setup(w, h):
     sh.show_shadows = True; sh.shadow_intensity = 0.35; sh.show_specular_highlight = False
     sc.display.light_direction = (0.35, 0.45, 0.82)
     sh.background_type = 'WORLD'
-    sc.world.color = (0.22, 0.23, 0.25)
+    sc.world.color = (0.40, 0.40, 0.41)
     sc.display.render_aa = '8'
     sc.render.use_simplify = True; sc.render.simplify_subdivision_render = 0; sc.render.simplify_subdivision = 0
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = w, h, 100
@@ -40,20 +40,29 @@ def setup(w, h):
         e = bpy.data.objects.new("VIEW_%d" % i, None)
         e.instance_type = 'COLLECTION'; e.instance_collection = char
         sc.collection.objects.link(e); inst.append(e)
-    # floor grid, 25 cm squares: a sliding foot is visible at once
+    def quad(name, v, f, cols, idx=None):
+        me = bpy.data.meshes.new(name); me.from_pydata(v, [], f)
+        for c in cols:
+            mt = bpy.data.materials.new(name); mt.diffuse_color = (*c, 1); me.materials.append(mt)
+        if idx:
+            me.polygons.foreach_set("material_index", idx)
+        g = bpy.data.objects.new(name, me); sc.collection.objects.link(g)
+        return g
+    x0, x1 = -CELL / 2 - 1, CELL * (len(VIEWS) - 0.5) + 1
+    quad("floor", [(x0, ROW_Y - 9, -.004), (x1, ROW_Y - 9, -.004), (x1, ROW_Y + 2.4, -.004), (x0, ROW_Y + 2.4, -.004)], [(0, 1, 2, 3)], [(.19, .195, .205)])
+    for i in range(1, len(VIEWS)):        # thin lines between the views, in front of everything
+        x = CELL * (i - .5)
+        quad("line", [(x - .006, ROW_Y - 6, -2), (x + .006, ROW_Y - 6, -2), (x + .006, ROW_Y - 6, 6), (x - .006, ROW_Y - 6, 6)], [(0, 1, 2, 3)], [(.75, .75, .75)])
+    # round mat of 20 cm squares, fixed to the world: a sliding foot is visible at once
     for i in range(len(VIEWS)):
-        v, f, m = [], [], []
-        k = 8
-        for a in range(-k, k):
-            for b in range(-k, k):
-                n = len(v); s = 0.25
-                v += [(a * s, b * s, 0), ((a + 1) * s, b * s, 0), ((a + 1) * s, (b + 1) * s, 0), (a * s, (b + 1) * s, 0)]
-                f.append((n, n + 1, n + 2, n + 3)); m.append((a + b) % 2)
-        me = bpy.data.meshes.new("grid"); me.from_pydata(v, [], f)
-        for c in ((.30, .31, .33, 1), (.24, .25, .27, 1)):
-            mt = bpy.data.materials.new("grid"); mt.diffuse_color = c; me.materials.append(mt)
-        me.polygons.foreach_set("material_index", m)
-        g = bpy.data.objects.new("grid%d" % i, me); sc.collection.objects.link(g); inst[i]["grid"] = g.name
+        v, f, m, s = [], [], [], 0.2
+        for a in range(-5, 5):
+            for b in range(-5, 5):
+                if math.hypot(a + .5, b + .5) * s < 0.86:
+                    n = len(v)
+                    v += [(a * s, b * s, 0), ((a + 1) * s, b * s, 0), ((a + 1) * s, (b + 1) * s, 0), (a * s, (b + 1) * s, 0)]
+                    f.append((n, n + 1, n + 2, n + 3)); m.append((a + b) % 2)
+        inst[i]["grid"] = quad("grid%d" % i, v, f, [(.225, .23, .24), (.175, .18, .19)], m).name
     cam = sc.camera
     cam.data.type = 'ORTHO'; cam.data.ortho_scale = CELL * len(VIEWS); cam.data.shift_x = cam.data.shift_y = 0
     el = math.radians(9)
@@ -69,8 +78,7 @@ def place(inst, center):
         M = Matrix.Translation((CELL * i, ROW_Y, 0)) @ Matrix.Rotation(math.radians(az), 4, 'Z') @ Matrix.Translation((-center.x, -center.y, 0))
         inst[i].matrix_world = M
         g = bpy.data.objects[inst[i]["grid"]]
-        c = Vector((round(center.x / .5) * .5, round(center.y / .5) * .5, 0))
-        g.matrix_world = Matrix.Translation((CELL * i, ROW_Y, 0)) @ Matrix.Rotation(math.radians(az), 4, 'Z') @ Matrix.Translation((c.x - center.x, c.y - center.y, 0))
+        g.matrix_world = Matrix.Translation((CELL * i, ROW_Y, 0)) @ Matrix.Rotation(math.radians(az), 4, 'Z')
 
 
 def use_action(arm, act):
@@ -104,7 +112,7 @@ def main():
     if "--sheet" in argv:
         out, cnt, w = arg("--sheet"), int(arg("--n", 6)), int(arg("--w", 900))
         os.makedirs(out, exist_ok=True)
-        inst = setup(w, int(w * 0.30))
+        inst = setup(w, int(w * 0.285))
         for a in acts:
             use_action(arm, a); place(inst, path_center(arm, a))
             rows = []

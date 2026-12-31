@@ -7,6 +7,7 @@ import math
 import os
 import sys
 import time
+import uuid
 
 import bpy
 import numpy as np
@@ -201,6 +202,18 @@ def motion_of(rig, a):
     return EN.Motion(rig, a["keys"], **o)
 
 
+def catalog_id(cat):
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, "fightmotion/combat/" + cat))
+
+
+def write_catalogs(folder):
+    """Asset Browser folders: one per category."""
+    with open(os.path.join(folder, "blender_assets.cats.txt"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("VERSION 1\n\n")
+        for c in dict.fromkeys(a["cat"] for a in LB.ACTIONS):
+            fh.write("%s:FightMotion/%s:FightMotion-%s\n" % (catalog_id(c), c, c))
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:]
     arg = lambda k, d=None: argv[argv.index(k) + 1] if k in argv else d
@@ -216,6 +229,7 @@ def main():
         act.frame_start, act.frame_end, act.use_frame_range = 1, mo.n, True
         act.use_cyclic = mo.loop
         act["category"], act["note"] = a["cat"], a["note"]
+        act.asset_mark(); act.asset_data.catalog_id = catalog_id(a["cat"]); act.asset_data.description = a["note"]
         for e in a["events"]:
             mk = act.pose_markers.new(e["strike"]); mk.frame = int(round(e["t"] * FPS)) + 1
         end = a["keys"][-1]["pose"]["pelvis"]["pos"]; st = a["keys"][0]["pose"]["pelvis"]["pos"]
@@ -233,6 +247,7 @@ def main():
         out = os.path.abspath(out)
         with open(os.path.join(os.path.dirname(out), arg("--manifest", "manifest.json")), "w", encoding="utf-8") as fh:
             json.dump({"fps": FPS, "character": "FM_Rig", "actions": man}, fh, indent=1)
+        write_catalogs(os.path.dirname(out))
         bpy.ops.wm.save_as_mainfile(filepath=out, compress=True)
         print("FM_SAVED", out)
 

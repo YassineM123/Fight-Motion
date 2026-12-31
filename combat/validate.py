@@ -125,6 +125,7 @@ def check(arm, bk, a, probe, step):
     names = [b.name for b in arm.data.bones if b.use_deform]
     P = {b: np.zeros((n, 3)) for b in names}
     J = {k: [] for k in ("elbow_flex", "knee_flex", "hip_flex", "hip_abd", "neck", "waist_twist", "wrist")}
+    Jat = {}
     err, sole = 0.0, {s: np.zeros((n, 3, 3)) for s in SIDES}
     err_at = ""
     lows, hits, com_out = [], {}, 0.0
@@ -150,7 +151,10 @@ def check(arm, bk, a, probe, step):
             J["elbow_flex"].append(ang(h("lowerarm_") - h("upperarm_"), h("hand_") - h("lowerarm_")))
             J["knee_flex"].append(ang(h("calf_") - h("thigh_"), h("foot_") - h("calf_")))
             t = pel.transposed() @ (h("calf_") - h("thigh_")).normalized()
-            J["hip_flex"].append(math.degrees(math.atan2(-t.y, -t.z)) if abs(t.x) < 0.94 else 0.0)
+            el = math.degrees(math.acos(max(-1, min(1, -t.z))))          # with the leg out to the side the sagittal angle is undefined:
+            J["hip_flex"].append(math.degrees(math.atan2(-t.y, -t.z)) if abs(t.x) < 0.5 else math.copysign(el, -t.y) if t.y < 0 else 0.0)
+            if J["hip_flex"][-1] > 125:
+                Jat["hip_flex_" + s] = f
             J["hip_abd"].append(math.degrees(math.asin(max(-1, min(1, t.x * (1 if s == "l" else -1))))))
             J["wrist"].append(ang(pb["hand_" + s].matrix.to_3x3().col[1], pb["lowerarm_" + s].matrix.to_3x3().col[1]))
             for i, q in enumerate(bk.rig.sole[s]):
@@ -203,7 +207,7 @@ def check(arm, bk, a, probe, step):
     if mo.loop:
         ends = round(max(float(np.linalg.norm(P[b][0] - P[b][-1])) for b in names) * 1000, 2)
     r = {"action": act.name, "frames": n, "rig_error_mm": round(err * 1000, 2), "rig_error_at": err_at, "slide_mm_per_frame": round(slide * 1000, 2), "slide_at": slide_at, "slide_total_mm": round(total * 1000, 1),
-         "lowest_point_mm": round(min(lows) * 1000, 1), "joints": jl, "intersections_mm": {k: list(d) for k, d in sorted(hits.items(), key=lambda x: -x[1][0])},
+         "lowest_point_mm": round(min(lows) * 1000, 1), "joints": jl, "joints_at": Jat, "intersections_mm": {k: list(d) for k, d in sorted(hits.items(), key=lambda x: -x[1][0])},
          "strikes": strikes, "loop_gap_mm": ends, "com_outside_support_cm": round(com_out * 100, 1),
          "max_acc_ms2": {b: int(x.max()) for b, x in ac.items()}, "max_pelvis_speed": round(float(v["pelvis"].max()), 2)}
     r["fail"] = [k for k, bad in (("rig", err > 0.003), ("slide", slide > 0.003), ("floor", min(lows) < -0.015), ("limits", not all(x[2] for x in jl.values())),

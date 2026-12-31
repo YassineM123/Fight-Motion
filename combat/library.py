@@ -54,7 +54,7 @@ def strike(ph, rec, hit, limb):
 
 def upright(key, tid):
     """The video library leans into every punch; the reference keeps the spine tall and the rear glove on the chin."""
-    p = merge(full(key["pose"]) if "arm_l" in key["pose"] and "arm_r" in key["pose"] else key["pose"], {})
+    p = merge(key["pose"], {})
     low = tid in ("liver", "body_jab", "body_cross")
     for part, k in (("pelvis", 0.45), ("chest", 0.45)):
         if part in p and "pitch" in p[part]:
@@ -70,7 +70,6 @@ def punch(tid, limb, load=0.10, go=0.14, rec=0.27, lead=0.055, pre=None):
     ks = [upright(k, tid) for k in _T[tid]["keys"]]
     if len(ks) == 2:                       # straight punches: a small load through the legs, no telegraph in the hands
         load_pose = pre or {"pelvis": {"pos": [0.0, 0.004, -0.074], "yaw": -29}, "chest": {"yaw": -4}}
-        a, b = merge(full({}), {}), None
         return strike([(load * 0.7, load_pose, "flow", 0.0), (go, ks[0]["pose"], "strike", lead),
                        (0.035, ks[1]["pose"], "flow", 0.0)], rec, 1, limb)
     return strike([(load + 0.03, ks[0]["pose"], "flow", 0.02), (go + 0.01, ks[1]["pose"], "strike", lead),
@@ -95,7 +94,7 @@ def round_kick(u, f, lean_roll, lean_pitch, hip_roll, sup_yaw=80, go=0.17, drop=
            "chest": {"yaw": 4, "pitch": 4, "roll": lean_roll}, "head": {"yaw": 26, "pitch": 8, "roll": 4 + lean_roll * 0.35},
            "arm_l": COVER_L, "arm_r": HIP_BACK, "leg_l": {"yaw": sup_yaw, "heel": 14},
            "leg_r": {"air": {"ank": [l, f, u], "k": [1.0, 0.30, 0.10], "flex": 38}}}
-    thru = merge(full(hit), {})
+    thru = merge(hit, {})
     thru["pelvis"]["yaw"] += 9; thru["leg_l"]["yaw"] += 6
     thru["leg_r"]["air"] = {"ank": [l + 0.16, f - 0.03, u], "k": [1.0, 0.45, 0.1], "flex": 38}
     thru = {k: thru[k] for k in ("pelvis", "chest", "head", "arm_l", "arm_r", "leg_l", "leg_r")}
@@ -111,16 +110,16 @@ def lead_round_kick():
     """Switch-free lead roundhouse to the body: weight back, rear foot pivots, lead shin comes up and across."""
     load = {"pelvis": {"pos": [-0.07, -0.09, -0.09], "yaw": -42, "pitch": 3}, "chest": {"yaw": -4, "pitch": 8}, "arm_l": COVER_L, "arm_r": COVER_R,
             "leg_l": {"heel": 26}, "leg_r": {"yaw": -44, "heel": 6}}
-    ch = {"pelvis": {"pos": [-0.12, -0.10, -0.045], "yaw": -62, "pitch": -2, "roll": -12}, "chest": {"yaw": 6, "pitch": 6, "roll": -8},
+    ch = {"pelvis": {"pos": [-0.12, -0.10, -0.045], "yaw": -48, "pitch": -2, "roll": -12}, "chest": {"yaw": 6, "pitch": 6, "roll": -8},
           "head": {"yaw": -6, "pitch": 8, "roll": -3}, "arm_r": COVER_R, "arm_l": {"at": {"space": "chest", "pos": [0.36, 0.20, -0.20]}, "elbow": 40, "pron": 25},
-          "leg_r": {"yaw": -72, "heel": 8}, "leg_l": {"air": {"ank": [0.36, 0.16, 0.76], "k": [-0.3, 0.9, 0.25], "flex": 28}}}
-    hit = {"pelvis": {"pos": [-0.13, -0.05, -0.03], "yaw": -120, "pitch": -5, "roll": -24}, "chest": {"yaw": 6, "pitch": 3, "roll": -12},
-           "head": {"yaw": -46, "pitch": 8, "roll": -7}, "arm_r": COVER_R,
+          "leg_r": {"yaw": -68, "heel": 8}, "leg_l": {"air": {"ank": [0.24, 0.12, 0.74], "k": [-0.45, 1.0, 0.3], "flex": 28}}}
+    hit = {"pelvis": {"pos": [-0.13, -0.05, -0.03], "yaw": -80, "pitch": -6, "roll": -27}, "chest": {"yaw": 2, "pitch": 5, "roll": -9},
+           "head": {"yaw": -34, "pitch": 8, "roll": -7}, "arm_r": COVER_R,
            "arm_l": {"at": {"space": "chest", "pos": [0.36, -0.04, -0.42]}, "elbow": 35, "pron": 20, "protract": -8},
-           "leg_r": {"yaw": -122, "heel": 13}, "leg_l": {"air": {"ank": [-0.06, 0.74, 1.10], "k": [-1.0, 0.3, 0.1], "flex": 38}}}
-    th = merge(full(hit), {}); th["pelvis"]["yaw"] -= 8
+           "leg_r": {"yaw": -108, "heel": 13}, "leg_l": {"air": {"ank": [-0.06, 0.74, 1.10], "k": [-1.0, 0.3, 0.1], "flex": 38}}}
+    th = merge(hit, {}); th["pelvis"]["yaw"] -= 8
     th["leg_l"]["air"] = {"ank": [-0.20, 0.71, 1.10], "k": [-1.0, 0.45, 0.1], "flex": 38}
-    back = merge(full(ch), {"pelvis": {"yaw": -58, "roll": -6}, "leg_l": {"air": {"ank": [0.18, 0.28, 0.46], "k": [-0.2, 1.0, 0.3], "flex": 14}}, "arm_l": COVER_L})
+    back = merge(ch, {"pelvis": {"yaw": -58, "roll": -6}, "leg_l": {"air": {"ank": [0.18, 0.28, 0.46], "k": [-0.2, 1.0, 0.3], "flex": 14}}})
     return strike([(0.14, load, "flow", 0.0), (0.15, ch, "flow", 0.04), (0.17, hit, "kick", 0.05), (0.055, th, "flow", 0.0), (0.21, back, "flow", 0.0)],
                   0.30, 2, "foot_l")
 
@@ -142,9 +141,9 @@ def front_kick(s):
         hit = {"pelvis": {"pos": [0.12, 0.22, -0.03], "yaw": 10, "pitch": -9}, "chest": {"yaw": 0, "pitch": 6}, "head": {"yaw": 0, "pitch": 7},
                "leg_l": {"yaw": 26, "heel": 3}, "leg_r": {"air": {"ank": [-0.02, 1.07, 0.98], "k": [0.0, -0.1, 1.0], "flex": -10}}}
         land, limb = {"leg_r": {"air": {"ank": [-0.10, 0.44, 0.50], "k": [0.0, 0.6, 1.0], "flex": 0}}}, "foot_r"
-    push = merge(full(hit), {}); a = push["leg_" + s]["air"]["ank"]; a[1] += 0.03; push["pelvis"]["pos"][1] += 0.03
+    push = merge(hit, {}); a = push["leg_" + s]["air"]["ank"]; a[1] += 0.03; push["pelvis"]["pos"][1] += 0.03
     return strike([(0.15, load, "flow", 0.0), (0.16, ch, "flow", 0.03), (0.14, hit, "kick", 0.03), (0.07, push, "flow", 0.0),
-                   (0.20, merge(full(ch), land), "flow", 0.0)], 0.30, 2, limb)
+                   (0.20, merge(ch, land), "flow", 0.0)], 0.30, 2, limb)
 
 
 CLINCH = {"arm_l": {"at": {"space": "chest", "pos": [0.11, 0.44, 0.12]}, "elbow": 24, "pron": 45, "shrug": 6, "protract": 8, "fist": 0.6},
@@ -158,7 +157,7 @@ def knee(s):
         load = dict(CLINCH, pelvis={"pos": [0.06, 0.08, -0.085], "yaw": -26, "pitch": 7}, chest={"yaw": -4, "pitch": 8}, leg_l={"yaw": 2}, leg_r={"heel": 46})
         hit = dict(PULL, pelvis={"pos": [0.11, 0.24, -0.015], "yaw": 14, "pitch": -17}, chest={"yaw": 2, "pitch": 18}, head={"yaw": 0, "pitch": 14},
                    leg_l={"yaw": 26, "heel": 24}, leg_r={"air": {"ank": [-0.05, 0.30, 0.68], "k": [0.12, 1.0, 0.62], "flex": 38}})
-        thru = merge(full(hit), {"pelvis": {"pos": [0.11, 0.27, -0.01], "yaw": 18, "pitch": -19}})
+        thru = merge(hit, {"pelvis": {"pos": [0.11, 0.27, -0.01], "yaw": 18, "pitch": -19}})
         thru["leg_r"]["air"]["ank"] = [-0.03, 0.34, 0.73]
         back = {"pelvis": {"pos": [0.08, 0.12, -0.05], "yaw": -10, "pitch": 0}, "leg_l": {"yaw": 14, "heel": 6}, "arm_l": COVER_L, "arm_r": COVER_R,
                 "leg_r": {"air": {"ank": [-0.13, 0.02, 0.36], "k": [0, 1, 0.3], "flex": 18}}}
@@ -166,7 +165,7 @@ def knee(s):
         load = dict(CLINCH, pelvis={"pos": [-0.07, -0.07, -0.085], "yaw": -40, "pitch": 6}, chest={"yaw": -4, "pitch": 8}, leg_l={"heel": 30}, leg_r={"yaw": -40, "heel": 8})
         hit = dict(PULL, pelvis={"pos": [-0.12, 0.02, -0.015], "yaw": -56, "pitch": -16}, chest={"yaw": 0, "pitch": 18}, head={"yaw": -6, "pitch": 14},
                    leg_r={"yaw": -58, "heel": 24}, leg_l={"air": {"ank": [0.05, 0.12, 0.68], "k": [-0.12, 1.0, 0.62], "flex": 38}})
-        thru = merge(full(hit), {"pelvis": {"pos": [-0.12, 0.05, -0.01], "yaw": -59, "pitch": -18}})
+        thru = merge(hit, {"pelvis": {"pos": [-0.12, 0.05, -0.01], "yaw": -59, "pitch": -18}})
         thru["leg_l"]["air"]["ank"] = [0.03, 0.16, 0.73]
         back = {"pelvis": {"pos": [-0.08, -0.04, -0.05], "yaw": -42, "pitch": 0}, "leg_r": {"yaw": -44, "heel": 6}, "arm_l": COVER_L, "arm_r": COVER_R,
                 "leg_l": {"air": {"ank": [0.15, 0.22, 0.34], "k": [0, 1, 0.3], "flex": 10}}}
@@ -175,10 +174,11 @@ def knee(s):
 
 def elbow(kind):
     if kind == "rear":
-        load = {"pelvis": {"pos": [-0.01, 0.0, -0.10], "yaw": -44, "pitch": 5}, "chest": {"yaw": -12, "pitch": 9},
+        load = {"pelvis": {"pos": [-0.01, 0.0, -0.10], "yaw": -40, "pitch": 5}, "chest": {"yaw": -9, "pitch": 9},
                 "arm_r": {"at": {"space": "chest", "pos": [-0.16, 0.20, 0.03]}, "elbow": 58, "pron": 50, "shrug": 6}}
         hit = {"pelvis": {"pos": [0.05, 0.16, -0.10], "yaw": 26, "pitch": 7}, "chest": {"yaw": 30, "pitch": 8, "roll": 4}, "head": {"yaw": 6, "pitch": 11},
-               "arm_r": {"at": {"space": "chest", "pos": [0.02, 0.20, 0.03]}, "elbow": 96, "pron": 80, "shrug": 12, "protract": 16}, "arm_l": COVER_L,
+               "arm_r": {"at": {"space": "chest", "pos": [0.02, 0.20, 0.03]}, "elbow": 96, "pron": 80, "shrug": 12, "protract": 16},
+               "arm_l": {"at": {"space": "head", "pos": [0.17, 0.15, -0.17]}, "elbow": 8, "shrug": 6},
                "leg_r": {"yaw": -2, "heel": 60, "knee": -4}}
         dy, limb = 8, "lowerarm_r"
     elif kind == "lead":
@@ -195,8 +195,13 @@ def elbow(kind):
                "arm_r": {"at": {"space": "chest", "pos": [-0.17, 0.17, 0.27]}, "elbow": 22, "pron": 10, "shrug": 20, "protract": 18}, "arm_l": COVER_L,
                "leg_r": {"yaw": -10, "heel": 54}}
         dy, limb = 4, "lowerarm_r"
-    thru = merge(full(hit), {}); thru["pelvis"]["yaw"] += dy; thru["chest"]["yaw"] += dy * 0.7
-    return strike([(0.14, load, "flow", 0.0), (0.18, hit, "strike", 0.05), (0.05, thru, "flow", 0.0)], 0.29, 1, limb)
+    a = "arm_" + limb[-1]
+    sg = 1 if a == "arm_l" else -1
+    ret = {"pelvis": {"pos": [0.02, 0.06, -0.085], "yaw": -20 if sg < 0 else -44}, "chest": {"yaw": 4 if sg < 0 else -12, "pitch": 6},
+           a: {"at": {"space": "chest", "pos": [0.17 * sg, 0.27, 0.0]}, "elbow": 40, "pron": 40, "shrug": 6, "protract": 6}}
+    thru = merge(hit, {}); thru["pelvis"]["yaw"] += dy; thru["chest"]["yaw"] += dy * 0.7
+    return strike([(0.14, load, "flow", 0.0), (0.25, hit, "kick", 0.05), (0.05, thru, "flow", 0.0),
+                   (0.15, ret, "flow", 0.0)], 0.22, 1, limb)
 
 
 STRIKES = {
@@ -206,7 +211,7 @@ STRIKES = {
     "liver": punch("liver", "hand_l", load=0.12), "body_jab": punch("body_jab", "hand_l", load=0.13, go=0.15, rec=0.28, lead=0.04),
     "body_cross": punch("body_cross", "hand_r", load=0.13, go=0.16, rec=0.30, lead=0.06),
     "low_kick": round_kick(0.50, 0.93, 6, 3, 9, sup_yaw=62, drop=-0.045), "body_kick": round_kick(1.12, 0.94, 13, -4, 25, sup_yaw=86),
-    "high_kick": round_kick(1.54, 0.78, 14, -10, 38, sup_yaw=94, go=0.18), "lead_body_kick": lead_round_kick(),
+    "high_kick": round_kick(1.48, 0.80, 14, -10, 38, sup_yaw=94, go=0.215), "lead_body_kick": lead_round_kick(),
     "teep": front_kick("l"), "rear_front_kick": front_kick("r"),
     "rear_knee": knee("r"), "lead_knee": knee("l"),
     "rear_elbow": elbow("rear"), "lead_elbow": elbow("lead"), "up_elbow": elbow("up"),
@@ -335,15 +340,15 @@ spr1 = m({"pelvis": {"pos": [0, -0.16, -0.36], "yaw": -20, "pitch": 40}, "chest"
           "arm_l": {"at": {"space": "world", "pos": [0.24, 0.46, 0.42]}, "elbow": 24, "pron": 70, "fist": 0.2, "wrist": -20},
           "arm_r": {"at": {"space": "world", "pos": [-0.24, 0.44, 0.42]}, "elbow": 24, "pron": 70, "fist": 0.2, "wrist": -20},
           "leg_l": {"pos": [0.26, -0.30, 0], "yaw": 6, "heel": 50}, "leg_r": {"pos": [-0.26, -0.72, 0], "yaw": -8, "heel": 58}})
-spr2 = m({"pelvis": {"pos": [0, -0.40, -0.70], "yaw": 0, "pitch": 70}, "chest": {"yaw": 0, "pitch": -10}, "head": {"yaw": 0, "pitch": 24},
-          "arm_l": {"at": {"space": "world", "pos": [0.27, 0.22, 0.10]}, "elbow": 36, "pron": 88, "fist": 0.1, "wrist": -58},
-          "arm_r": {"at": {"space": "world", "pos": [-0.27, 0.22, 0.10]}, "elbow": 36, "pron": 88, "fist": 0.1, "wrist": -58},
-          "leg_l": {"pos": [0.30, -1.10, 0], "yaw": 8, "heel": 62}, "leg_r": {"pos": [-0.30, -1.14, 0], "yaw": -8, "heel": 62}})
-spr3 = m({"pelvis": {"pos": [0, -0.22, -0.40], "yaw": -18, "pitch": 44}, "chest": {"yaw": 0, "pitch": 10}, "head": {"yaw": -4, "pitch": 12},
-          "arm_l": {"at": {"space": "world", "pos": [0.25, 0.24, 0.14]}, "elbow": 30, "pron": 88, "fist": 0.2, "wrist": -40},
-          "arm_r": {"at": {"space": "world", "pos": [-0.25, 0.22, 0.14]}, "elbow": 30, "pron": 88, "fist": 0.2, "wrist": -40},
-          "leg_l": {"pos": [0.19, 0.12, 0], "yaw": 0, "heel": 24}, "leg_r": {"pos": [-0.22, -0.46, 0], "yaw": -14, "heel": 46}})
-add("MMA_Sprawl", "MMA", seq((0.18, spr1, "flow", 0.03), (0.22, spr2), (0.30, spr2), (0.32, spr3), (0.36, G), (0.1, G)),
+spr2 = m({"pelvis": {"pos": [0, -0.40, -0.70], "yaw": 0, "pitch": 72}, "chest": {"yaw": 0, "pitch": -24}, "head": {"yaw": 0, "pitch": 22},
+          "arm_l": {"at": {"space": "world", "pos": [0.27, 0.22, 0.10]}, "elbow": 36, "pron": 88, "fist": 0.0, "wrist": -58},
+          "arm_r": {"at": {"space": "world", "pos": [-0.27, 0.22, 0.10]}, "elbow": 36, "pron": 88, "fist": 0.0, "wrist": -58},
+          "leg_l": {"pos": [0.25, -1.24, 0], "yaw": 6, "heel": 62, "knee": -14}, "leg_r": {"pos": [-0.25, -1.245, 0], "yaw": -6, "heel": 62, "knee": -14}})
+spr3 = m({"pelvis": {"pos": [0, -0.12, -0.35], "yaw": -18, "pitch": 30}, "chest": {"yaw": 0, "pitch": 10}, "head": {"yaw": -4, "pitch": 12},
+          "arm_l": {"at": {"space": "world", "pos": [0.25, 0.24, 0.14]}, "elbow": 30, "pron": 88, "fist": 0.0, "wrist": -40},
+          "arm_r": {"at": {"space": "world", "pos": [-0.25, 0.22, 0.14]}, "elbow": 30, "pron": 88, "fist": 0.0, "wrist": -40},
+          "leg_l": {"pos": [0.17, 0.25, 0], "yaw": -10, "heel": 14}, "leg_r": {"pos": [-0.22, -0.50, 0], "yaw": -14, "heel": 52}})
+add("MMA_Sprawl", "MMA", seq((0.18, spr1, "flow", 0.03), (0.22, spr2), (0.30, spr2), (0.42, spr3), (0.36, G), (0.1, G)),
     [{"t": 0.40, "strike": "hips down", "limb": "pelvis"}], ground=True, note="takedown defence: hips back and down, back to the feet")
 
 # =========================================================================== defence
@@ -354,11 +359,11 @@ slip_r = m({"pelvis": {"pos": [-0.035, 0.0, -0.115], "yaw": -42, "pitch": -4, "r
 slip_l0, slip_r0 = (m({"pelvis": {"pos": [d, 0.0, -0.095]}}) for d in (-0.015, 0.015))
 add("Defense_Slip_Left", "Defense", seq((0.12, slip_l0), (0.20, slip_l, "flow", 0.03), (0.08, slip_l), (0.30, m({"pelvis": {"pos": [0, 0, -0.075]}})), (0.18, G)))
 add("Defense_Slip_Right", "Defense", seq((0.12, slip_r0), (0.20, slip_r, "flow", 0.03), (0.08, slip_r), (0.30, m({"pelvis": {"pos": [0, 0, -0.075]}})), (0.18, G)))
-duck = m(merge(full({}), {}) and dict(J("duck", 0), **HANDS_UP))
+duck = m(dict(J("duck", 0), **HANDS_UP))
 add("Defense_Duck", "Defense", seq((0.24, duck, "flow", 0.02), (0.08, duck), (0.30, G), (0.12, G)))
-wv = lambda l, u, roll, yaw: m(dict(HANDS_UP, pelvis={"pos": [l, 0.02, u], "yaw": yaw, "pitch": 11, "roll": roll * .5}, chest={"yaw": -6, "pitch": 15, "roll": roll},
+wv = lambda l, u, roll, yaw: m(dict(HANDS_UP, pelvis={"pos": [l, -0.02, u], "yaw": yaw, "pitch": 9, "roll": roll * .5}, chest={"yaw": -6, "pitch": 11, "roll": roll},
                                     head={"yaw": -6, "pitch": 5, "roll": roll * .4}, leg_r={"heel": 34}))
-add("Defense_BobAndWeave", "Defense", seq((0.18, wv(-0.05, -0.17, -9, -46)), (0.16, wv(-0.01, -0.33, 0, -38)), (0.17, wv(0.06, -0.19, 10, -26)), (0.28, G), (0.12, G)),
+add("Defense_BobAndWeave", "Defense", seq((0.18, wv(-0.01, -0.17, -8, -44)), (0.16, wv(-0.01, -0.33, 0, -38)), (0.17, wv(0.06, -0.19, 10, -26)), (0.28, G), (0.12, G)),
     note="roll under a hook, right to left")
 pull = m(dict(HANDS_UP, pelvis={"pos": [-0.05, -0.13, -0.085], "yaw": -40, "pitch": -5}, chest={"yaw": -8, "pitch": -2}, head={"yaw": -6, "pitch": 4}, leg_l={"heel": 0}, leg_r={"heel": 6}))
 add("Defense_PullBack", "Defense", seq((0.20, pull, "flow", 0.02), (0.08, pull), (0.27, G), (0.12, G)))
@@ -461,7 +466,7 @@ add("React_Stagger_Back", "Reactions", seq((0.20, st1), (0.26, st2), (0.34, st3)
 
 # =========================================================================== falls + recovery
 SIT = m({"pelvis": {"pos": [0.0, -0.62, -0.80], "yaw": -12, "pitch": -34}, "chest": {"yaw": 0, "pitch": 18}, "head": {"yaw": -4, "pitch": 20},
-         "arm_l": {"at": {"space": "chest", "pos": [0.30, 0.34, -0.10]}, "elbow": 34, "fist": 0.5}, "arm_r": {"at": {"space": "world", "pos": [-0.42, -0.86, 0.10]}, "elbow": 14, "pron": 80, "wrist": -50, "fist": 0.15},
+         "arm_l": {"at": {"space": "chest", "pos": [0.30, 0.34, -0.10]}, "elbow": 34, "fist": 0.5}, "arm_r": {"at": {"space": "world", "pos": [-0.42, -0.86, 0.10]}, "elbow": 14, "pron": 80, "wrist": -50, "fist": 0.0},
          "leg_l": {"pos": [0.20, 0.02, 0], "yaw": 0, "heel": 0}, "leg_r": {"pos": [-0.22, -0.10, 0], "yaw": -8, "heel": 0}})
 BACK = m({"pelvis": {"pos": [0.0, -0.66, -0.86], "yaw": -4, "pitch": -84}, "chest": {"yaw": 0, "pitch": 4}, "head": {"yaw": 0, "pitch": -70},
           "arm_l": {"at": {"space": "chest", "pos": [0.46, 0.05, -0.24]}, "elbow": 40, "pron": 20, "fist": 0.45}, "arm_r": {"at": {"space": "chest", "pos": [-0.48, 0.05, -0.18]}, "elbow": 40, "pron": 20, "fist": 0.45},
@@ -475,7 +480,7 @@ kd2 = m({"pelvis": {"pos": [0, -0.50, -0.48], "yaw": -20, "pitch": -26}, "chest"
 add("Fall_Knockdown_Back", "Falls", seq((0.12, kd1), (0.32, kd2), (0.20, SIT), (0.26, m({"head": {"pitch": -58}}, BACK)), (0.16, m({"head": {"pitch": -76}}, BACK)), (0.5, BACK), start=G),
     [{"t": 0.02, "strike": "impact", "limb": "head"}, {"t": 0.64, "strike": "floor", "limb": "pelvis"}], ground=True, balance=False, note="sits through the fall, chin tucked, ends on the back")
 TRI = m({"pelvis": {"pos": [-0.04, -0.52, -0.46], "yaw": -34, "pitch": 6, "roll": -22}, "chest": {"yaw": -4, "pitch": 14, "roll": -8}, "head": {"yaw": -6, "pitch": 6},
-         "arm_l": {"at": {"space": "head", "pos": [0.12, 0.30, -0.10]}, "elbow": 18}, "arm_r": {"at": {"space": "world", "pos": [-0.50, -0.72, 0.10]}, "elbow": 10, "pron": 80, "wrist": -50, "fist": 0.15},
+         "arm_l": {"at": {"space": "head", "pos": [0.12, 0.30, -0.10]}, "elbow": 18}, "arm_r": {"at": {"space": "world", "pos": [-0.50, -0.72, 0.10]}, "elbow": 10, "pron": 80, "wrist": -50, "fist": 0.0},
          "leg_l": {"pos": [0.17, 0.02, 0], "yaw": -6, "heel": 0}, "leg_r": {"air": {"ank": [-0.14, -0.38, 0.17], "k": [-0.35, 0.9, 0.5], "flex": 10}}})
 Gt = shift(G, 0, -0.30)
 tri2 = shift(m({"pelvis": {"pos": [0.0, 0.0, -0.30], "yaw": -36, "pitch": 18}, "chest": {"pitch": 12}, "head": {"pitch": 4}, "leg_l": {"heel": 4}, "leg_r": {"heel": 40, "pos": [-0.21, -0.34, 0]}, "arm_l": COVER_L}), 0, -0.30)
@@ -487,11 +492,11 @@ KNEEL = m({"pelvis": {"pos": [0, -0.02, -0.52], "yaw": -8, "pitch": 6}, "chest":
            "arm_l": {"at": {"space": "chest", "pos": [0.32, 0.16, -0.40]}, "elbow": 26, "fist": 0.4}, "arm_r": {"at": {"space": "chest", "pos": [-0.32, 0.16, -0.40]}, "elbow": 26, "fist": 0.4},
            "leg_l": {"pos": [0.16, -0.40, 0], "yaw": 4, "heel": 72}, "leg_r": {"pos": [-0.18, -0.42, 0], "yaw": -4, "heel": 72}})
 FOURS = m({"pelvis": {"pos": [0, 0.02, -0.52], "yaw": 0, "pitch": 62}, "chest": {"yaw": 0, "pitch": 8}, "head": {"yaw": 0, "pitch": 52},
-           "arm_l": {"at": {"space": "world", "pos": [0.24, 0.58, 0.10]}, "elbow": 24, "pron": 88, "wrist": -62, "fist": 0.1}, "arm_r": {"at": {"space": "world", "pos": [-0.24, 0.58, 0.10]}, "elbow": 24, "pron": 88, "wrist": -62, "fist": 0.1},
+           "arm_l": {"at": {"space": "world", "pos": [0.26, 0.68, 0.075]}, "elbow": 24, "pron": 88, "wrist": -62, "fist": 0.0}, "arm_r": {"at": {"space": "world", "pos": [-0.26, 0.67, 0.075]}, "elbow": 24, "pron": 88, "wrist": -62, "fist": 0.0},
            "leg_l": {"pos": [0.16, -0.40, 0], "yaw": 4, "heel": 74}, "leg_r": {"pos": [-0.18, -0.42, 0], "yaw": -4, "heel": 74}})
-PRONE = m({"pelvis": {"pos": [0, 0.02, -0.855], "yaw": 0, "pitch": 86}, "chest": {"yaw": 0, "pitch": -2}, "head": {"yaw": 0, "pitch": 74, "roll": 0},
-           "arm_l": {"at": {"space": "world", "pos": [0.34, 0.50, 0.09]}, "elbow": 62, "pron": 88, "wrist": -30, "fist": 0.2}, "arm_r": {"at": {"space": "world", "pos": [-0.36, 0.46, 0.09]}, "elbow": 62, "pron": 88, "wrist": -30, "fist": 0.2},
-           "leg_l": {"pos": [0.20, -0.96, 0], "yaw": 10, "heel": 66}, "leg_r": {"pos": [-0.20, -0.97, 0], "yaw": -10, "heel": 66}})
+PRONE = m({"pelvis": {"pos": [0, 0.45, -0.826], "yaw": 0, "pitch": 86}, "chest": {"yaw": 0, "pitch": -2}, "head": {"yaw": 0, "pitch": 74, "roll": 0},
+           "arm_l": {"at": {"space": "world", "pos": [0.33, 0.86, 0.07]}, "elbow": 60, "pron": 88, "wrist": -66, "fist": 0.0}, "arm_r": {"at": {"space": "world", "pos": [-0.34, 0.84, 0.07]}, "elbow": 60, "pron": 88, "wrist": -66, "fist": 0.0},
+           "leg_l": {"pos": [0.16, -0.40, 0], "yaw": 4, "heel": 66}, "leg_r": {"pos": [-0.18, -0.42, 0], "yaw": -4, "heel": 66}})
 ff0 = m({"pelvis": {"pos": [0, 0.02, -0.17], "yaw": -26, "pitch": 7}, "chest": {"pitch": 14}, "head": {"pitch": 24, "roll": 6},
          "arm_l": {"at": {"space": "chest", "pos": [0.30, 0.22, -0.32]}, "elbow": 24, "fist": 0.6}, "arm_r": {"at": {"space": "chest", "pos": [-0.31, 0.18, -0.34]}, "elbow": 24, "fist": 0.6}, "leg_l": {"pos": [0.15, 0.29, 0], "heel": 14}, "leg_r": {"heel": 40}})
 KN1 = m({"leg_l": {"pos": [0.16, 0.20, 0], "heel": 30, "yaw": -4}, "leg_r": {"pos": [-0.19, -0.30, 0], "heel": 70, "yaw": -10}, "pelvis": {"pos": [0, 0.08, -0.46], "yaw": -14}}, KNEEL)
@@ -502,6 +507,6 @@ half = m({"pelvis": {"pos": [0.02, 0.10, -0.42], "yaw": -20, "pitch": 26}, "ches
           "leg_l": {"pos": [0.17, 0.39, 0], "yaw": -6, "heel": 0}, "leg_r": {"pos": [-0.19, -0.32, 0], "yaw": -12, "heel": 70}})
 Gp = shift(G, 0, 0.10)
 four2 = shift(FOURS, 0, 0.10)
-four3 = merge(four2, {"pelvis": {"pos": [0, 0.10, -0.47], "pitch": 52}, "leg_l": {"pos": [0.17, 0.39, 0], "yaw": -6, "heel": 0}, "leg_r": {"pos": [-0.19, -0.32, 0], "heel": 72}})
+four3 = merge(four2, {"pelvis": {"pos": [0, 0.12, -0.42], "pitch": 38}, "leg_l": {"pos": [0.17, 0.39, 0], "yaw": -6, "heel": 0}, "leg_r": {"pos": [-0.19, -0.32, 0], "heel": 72}})
 add("Recover_GetUp_Front", "Recovery", seq((0.10, shift(PRONE, 0, 0.10)), (0.50, four2), (0.10, four2), (0.38, four3), (0.32, half), (0.42, m({"pelvis": {"pos": [0, 0.10, -0.11]}}, Gp)), (0.22, Gp),
                                              start=shift(PRONE, 0, 0.10)), ground=True, balance=False, note="push up, foot under, stand in guard")

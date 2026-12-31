@@ -170,6 +170,17 @@ class CombatRig(fm_rig.Rig):
         nn = h * sg
         pal = nn * math.cos(p) + w_.cross(nn) * (sg * math.sin(p))
         k, wr = w_, max(-65.0, min(65.0, arm.get("wrist", 0.0)))
+        if self.floor:                    # a posted hand bends back until the fingertips lie on the floor
+            ln = 0.09 + 0.095 * (1.0 - min(1.0, arm.get("fist", 1.0)))
+            ax = k.cross(pal)
+            low = lambda a_: (W + (Matrix.Rotation(math.radians(a_), 3, ax) @ k) * ln).z - 0.022
+            if low(wr) < 0 and wr > -76.0:
+                lo, hi = -76.0, wr
+                if low(lo) > 0:
+                    for _ in range(12):
+                        mid = 0.5 * (lo + hi)
+                        lo, hi = (mid, hi) if low(mid) > 0 else (lo, mid)
+                wr = lo
         if abs(wr) > 1e-3:
             k = Matrix.Rotation(math.radians(wr), 3, k.cross(pal)) @ k
         Dw[hand] = frame(k, pal) @ si["hand_frame0"].transposed()
@@ -194,21 +205,47 @@ class CombatRig(fm_rig.Rig):
     def hip(self, s, Dw, Hd):
         return Hd["pelvis"] + Dw["pelvis"] @ (self.H0["thigh_" + s] - self.H0["pelvis"])
 
-    def planted(self, s, lg, pelvis_yaw):
+    def planted(self, s, lg, pelvis_yaw, Dp):
         si = self.side[s]
         Df = rot(Z, lg["yaw"]) @ rot(X, lg["heel"])
         ball = Vector((lg["pos"][0], -lg["pos"][1], si["ball0"].z + lg["pos"][2]))
+        # a tilted pelvis turns the knees with it: towards the floor when prone, up when lying on the back
+        fwd = Dp @ Vector((si["sign"] * 0.10, -1.0, 0.0))
+        k = max(0.0, min(1.0, (abs(fwd.normalized().z) - 0.45) / 0.35)); k = 1.6 * k * k * (3 - 2 * k)
         kyaw = 0.5 * (lg["yaw"] + pelvis_yaw) + si["sign"] * (8.0 + lg.get("knee", 0.0))
         if lg["heel"] < 0:               # rocking back on the heel: the heel is the pivot, not the ball
             flat, o, q = rot(Z, lg["yaw"]), self.H0["foot_" + s], self.sole[s][0]
             heel = ball - flat @ si["ankle_to_ball0"] + flat @ (q - o)
-            return heel - Df @ (q - o), Df, rot(Z, kyaw) @ Vector((0.0, -1.0, 0.12))
-        return ball - Df @ si["ankle_to_ball0"], Df, rot(Z, kyaw) @ Vector((0.0, -1.0, 0.12))
+            return heel - Df @ (q - o), Df, rot(Z, kyaw) @ Vector((0.0, -1.0, 0.12)) + fwd * k
+        return ball - Df @ si["ankle_to_ball0"], Df, rot(Z, kyaw) @ Vector((0.0, -1.0, 0.12)) + fwd * k
+
+    floor = False
+
+    def knee_on_floor(self, hip, A, K, sg, Dp, rad=0.066):
+        """Turns the knee about the hip-ankle line until it rests on the floor instead of below it."""
+        n = (A - hip).normalized(); C = hip + n * (K - hip).dot(n)
+        r = K - C; q = n.cross(r)
+        amp = math.hypot(r.z, q.z)
+        if amp < 1e-5:
+            return K
+        ph = math.atan2(q.z, r.z); c = (rad - C.z) / amp
+        d = math.acos(max(-1.0, min(1.0, c)))
+        out = Dp @ Vector((sg, 0.0, 0.0))
+        best = None
+        for th in (ph + d, ph - d):
+            th = math.atan2(math.sin(th), math.cos(th))
+            P = C + r * math.cos(th) + q * math.sin(th)
+            cost = abs(th) - 6.0 * (P - C).dot(out)
+            if best is None or cost < best[0]:
+                best = (cost, P)
+        return best[1]
 
     def solve_leg(self, s, ankle, Df, hint, Dw, Hd):
         si = self.side[s]
         hip = self.hip(s, Dw, Hd)
         K, A = self.limb(hip, ankle, si["T1"], si["T2"], hint, 150.0)
+        if self.floor and K.z < 0.066:
+            K = self.knee_on_floor(hip, A, K, si["sign"], Dw["pelvis"])
         u, w_ = (K - hip).normalized(), (A - K).normalized()
         h = u.cross(w_); h.normalize()
         th, ca = "thigh_" + s, "calf_" + s
@@ -253,7 +290,7 @@ class CombatRig(fm_rig.Rig):
             if "air" in lg:
                 self.air_leg(s, lg["air"], Dw, Hd)
             else:
-                ankle, Df, hint = self.planted(s, lg, pose["pelvis"]["yaw"])
+                ankle, Df, hint = self.planted(s, lg, pose["pelvis"]["yaw"], Dw["pelvis"])
                 self.solve_leg(s, ankle, Df, hint, Dw, Hd)
         return Dw, Hd, ctx
 
@@ -353,6 +390,7 @@ class Motion:
         self.n = int(round(self.dur * FPS)) + 1
         self.T = np.arange(self.n) / FPS
         self.balance, self.sway, self.breath, self.seed = balance, sway, breath, seed
+        rig.floor = ground
         self.compile()
         self.sample()
         self.layers()
@@ -425,6 +463,7 @@ class Motion:
                     if d > 0.02:                               # a real step: up, over and down; skims the floor
                         P[f, 2] += min(0.075, 0.03 + 0.12 * d) * (4 * g[f, 0] * (1 - g[f, 0])) ** 0.6
                         P[f, 4] += min(24.0, 60 * d) * math.sin(math.pi * v) * (1 if v < 0.75 else (1 - v) / 0.25)
+                        P[f, 4] = min(P[f, 4], 74.0)
             self.ch["leg_" + s] = np.concatenate([self.ch["leg_" + s][:, :12], P], 1)
             self.wair[s] = w
         for g in ("hips", "chest", "head", "arm_l", "arm_r"):
@@ -480,6 +519,7 @@ class Motion:
         d = fx["pelvis"][f]
         p = {"pelvis": {"pos": [h[0] + d[0], h[1] - d[1], h[2] + d[2]], "yaw": h[3], "pitch": h[4], "roll": h[5]},
              "chest": dict(zip(("yaw", "pitch", "roll"), ch)), "head": dict(zip(("yaw", "pitch", "roll"), hd))}
+        rig.floor = self.ground
         Dw, Hd, ctx = rig.trunk(p)
         info = {}
         for s in SIDES:
@@ -494,7 +534,7 @@ class Motion:
             lg = {"pos": g[12:15], **dict(zip(LEG_NUM, g[15:]))}
             w = self.wair[s][f]
             toe = max(0.0, g[16]) * (1 - w)
-            ankle, Df, hint = rig.planted(s, lg, h[3])
+            ankle, Df, hint = rig.planted(s, lg, h[3], Dw["pelvis"])
             if w > 0:
                 D = Dw["pelvis"].copy(); H = rig.hip(s, Dw, Hd); si = rig.side[s]
                 Dt = D @ Quaternion(g[0:4]).normalized().to_matrix()
@@ -588,10 +628,11 @@ class Motion:
                     for b, rad in (("pelvis", .118), ("spine_02", .115), ("spine_03", .125), ("neck_01", .10), ("calf_l", .062), ("calf_r", .062),
                                    ("upperarm_l", .085), ("upperarm_r", .085)):
                         up = max(up, rad - Hd[b].z)
-                    up = max(up, 0.105 - ctx["head_o"].z)
+                    face = max(0.0, -(Dw["pelvis"] @ Vector((0.0, -1.0, 0.0))).z)          # belly down: front of the thighs
+                    up = max(up, 0.105 - ctx["head_o"].z, (0.150 * face - min(Hd["thigh_l"].z, Hd["thigh_r"].z)) if face > 0.5 else 0.0)
                     dp[f, 2] = max(dp[f, 2], up * 0.9) if up > 0.002 else dp[f, 2]
                     for s in SIDES:
-                        low = max(0.055 - Hd["lowerarm_" + s].z, 0.045 - Hd["hand_" + s].z, 0.05 - kn[s].z)
+                        low = max(0.055 - Hd["lowerarm_" + s].z, 0.05 - Hd["hand_" + s].z, 0.045 - kn[s].z, 0.02 - (Hd["hand_" + s] + info["k_" + s] * (0.185 - 0.095 * min(1.0, self.ch["arm_" + s][f, 16]))).z)
                         if low > 0:
                             hn[s][f, 2] += low
                 d = kn["l"] - kn["r"]

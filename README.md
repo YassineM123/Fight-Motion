@@ -50,6 +50,10 @@ powershell -ExecutionPolicy Bypass -File install.ps1
 
 Then start `launch-fightmotion.bat`, or call `fm.bat` from any console.
 
+The intermediate Blender build `assets/character/build/s2.blend` is stored as
+`s2.blend.zip` to keep each Git file below GitHub's size limit. If you need
+that build stage, extract the ZIP in `assets/character/build/`.
+
 ## Commands
 
 | Command | Purpose |
@@ -134,6 +138,7 @@ inside the frame). The exit code is 0 only on PASS.
 ## More
 
 * `docs/MOTION.md` - technique library, timelines, motion capture
+* `docs/COMBAT.md` - combat rig, 61 Blender Actions, FBX / GLB exports
 * `docs/BRANDING.md` - overlay template, logo, colours, character
 * `docs/COMFYUI.md` - the upgraded ComfyUI workflows and their requirements
 * `docs/BENCHMARKS.md` - hardware inspection, Wan 2.2 benchmark, limitations

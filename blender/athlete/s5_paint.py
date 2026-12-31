@@ -91,11 +91,14 @@ BLACK, CHAR, RED, WHITE, SKIN = (srgb(PALETTE[k]).astype(f32) for k in ("black",
 
 
 def put(mask, color=None, rough=None):
-    m = np.clip(mask, 0, 1).astype(f32)
+    k = np.nonzero(np.asarray(mask) > 0)[0]
+    if len(k) == 0:
+        return
+    m = np.clip(mask[k], 0, 1).astype(f32)
     if color is not None:
-        COL[:] = COL + (np.asarray(color, f32) - COL) * m[:, None]
+        c = np.asarray(color, f32); COL[k] += ((c[k] if c.ndim == 2 else c) - COL[k]) * m[:, None]
     if rough is not None:
-        ROU[:] = ROU + (rough - ROU) * m
+        ROU[k] += (rough - ROU[k]) * m
 
 
 def inside(d, w=None):
@@ -109,19 +112,24 @@ def line(d, width):
 
 
 def groove(d, width, depth):
-    HGT[:] -= (depth * np.exp(-(d / width) ** 2)).astype(f32)
+    ridge(d, width, -depth)
 
 
 def ridge(d, width, height):
-    HGT[:] += (height * np.exp(-(d / width) ** 2)).astype(f32)
+    k = np.nonzero(np.abs(d) < 4 * width)[0]
+    if len(k):
+        HGT[k] += (height * np.exp(-(d[k] / width) ** 2)).astype(f32)
 
 
 def stitches(d, along, pitch=0.0034, width=0.0009, color=None, height=0.00035, mask=1.0):
     """A line of stitches: d = distance to the seam line, along = arc coordinate."""
-    ph = (along / pitch) % 1.0
-    m = inside(np.abs(d) - 0.5 * width) * smooth01(0.0, 0.12, ph) * (1 - smooth01(0.62, 0.76, ph)) * mask
-    HGT[:] += (height * m).astype(f32)
-    put(m * 0.9, color if color is not None else CHAR * 1.35, 0.55)
+    k = np.nonzero(np.abs(d) < 0.5 * width + 2 * AA)[0]
+    if len(k) == 0:
+        return
+    ph = (along[k] / pitch) % 1.0
+    m = (inside(np.abs(d[k]) - 0.5 * width) * smooth01(0.0, 0.12, ph) * (1 - smooth01(0.62, 0.76, ph)) * mask).astype(f32)
+    HGT[k] += height * m; m *= 0.9
+    COL[k] += (np.asarray(color if color is not None else CHAR * 1.35, f32) - COL[k]) * m[:, None]; ROU[k] += (0.55 - ROU[k]) * m
 
 
 def vnoise(U, V, scale, seed=0, octaves=3):
@@ -139,7 +147,17 @@ def vnoise(U, V, scale, seed=0, octaves=3):
     return out / tot * 2 - 1
 
 
+_TILES, _ART = {}, {}
+
+
 def tile(kind, cell):
+    t = _TILES.get((kind, cell))
+    if t is None:
+        t = _TILES[(kind, cell)] = _tile(kind, cell)
+    return t[(TY.astype(int)) % 1024, (TX.astype(int)) % 1024]
+
+
+def _tile(kind, cell):
     """Tileable micro height (0..1) sampled in UV space at true scale. cell = size of one element (m)."""
     S = 1024; per = max(2.5, cell / TEXEL); cnt = max(4, int(round(S / per)))
     if kind == "leather":                                              # pebbled grain: cells around jittered points
@@ -161,7 +179,7 @@ def tile(kind, cell):
     else:                                                              # elastic webbing: ribs across the strap
         y, x = np.mgrid[0:S, 0:S] / S * cnt * 2 * np.pi
         t = 0.5 + 0.35 * np.sin(y) + 0.15 * np.sin(x * 2 + np.pi * (np.sin(y) > 0))
-    return t[(TY.astype(int)) % S, (TX.astype(int)) % S].astype(f32)
+    return t.astype(f32)
 
 
 # ---------------------------------------------------------------- logos
@@ -207,7 +225,7 @@ def wordmark(H_=360):
     return A[:, c[0]:c[-1] + 1], R_[:, c[0]:c[-1] + 1]
 
 
-MARK, WORD = logo_mark(), wordmark()
+MARK, WORD = logo_mark(), wordmark(); WORDW = (WORD[0], WORD[1] * 0); HITS = {}
 
 
 def decal(art, center, right, up, width, red=RED, white=WHITE, facing=0.25, arch=0.0, depth=0.09, mirror_ok=None, rough=0.45, raise_=0.00016, coords=None, stretch=1.0):
@@ -226,10 +244,14 @@ def decal(art, center, right, up, width, red=RED, white=WHITE, facing=0.25, arch
     m &= (np.abs(s) < 0.5 * width) & (np.abs(t) < 0.5 * H_)
     k = np.where(m)[0]
     if len(k) == 0:
-        print("FM_WARN decal hit nothing", center); return
+        return
+    HITS[len(HITS)] = 1
     u = ((s[k] / width + 0.5) * (w - 1)).astype(f32); v = ((0.5 - t[k] / H_) * (h - 1)).astype(f32)
     sig = TEXEL / (width / w) * 0.45
-    A_, B_ = (cv2.GaussianBlur(q, (0, 0), sig) if sig > 0.5 else q for q in (A, R_))
+    key = (id(A), id(R_), round(sig, 4))
+    if key not in _ART:
+        _ART[key] = tuple(cv2.GaussianBlur(q, (0, 0), sig) if sig > 0.5 else q for q in (A, R_)) + (A, R_)
+    A_, B_ = _ART[key][:2]
     samp = lambda q: _remap(q, u, v)                                   # noqa: E731
     a, b = samp(A_), samp(B_)
     c = white * (1 - (b / np.maximum(a, 1e-3)).clip(0, 1))[:, None] + red * (b / np.maximum(a, 1e-3)).clip(0, 1)[:, None]
@@ -273,8 +295,18 @@ def J_(name):
 
 
 def seg_dist(U, V, pts):
+    P = np.asarray(pts, float); M = 0.03
+    k = np.nonzero((U > P[:, 0].min() - M) & (U < P[:, 0].max() + M) & (V > P[:, 1].min() - M) & (V < P[:, 1].max() + M))[0]
+    if len(k) < len(U):
+        b, a_ = np.full(len(U), 9.0, f32), np.zeros(len(U), f32)
+        if len(k):
+            b[k], a_[k] = _seg(U[k], V[k], P)
+        return b, a_
+    return _seg(U, V, P)
+
+
+def _seg(U, V, P):
     best = np.full(len(U), 9.0, f32); al = np.zeros(len(U), f32); acc = 0.0
-    P = np.asarray(pts, float)
     for i in range(len(P) - 1):
         a, d = P[i], P[i + 1] - P[i]; l2 = float(d @ d); t = np.clip(((U - a[0]) * d[0] + (V - a[1]) * d[1]) / l2, 0, 1)
         q = np.hypot(U - a[0] - t * d[0], V - a[1] - t * d[1]); m = q < best
@@ -301,7 +333,7 @@ def paint_shirt():
     COL[:] = BLACK * 1.0 + (CHAR - BLACK) * (0.16 + 0.10 * heather + 0.12 * (knit - 0.5))[:, None]
     ROU[:] = 0.74 + 0.05 * heather
     HGT[:] += 0.00007 * knit
-    fr = NL[:, 1] < 0.05
+    fr = NL[:, 1] < 0.05; trunk = np.abs(x) < 0.200
     arm = {}
     for s, sx in (("l", 1.0), ("r", -1.0)):
         a, e = J_("upperarm_" + s); ax = unit(e - a); L = np.linalg.norm(e - a); r = X - a.astype(f32); t = r @ ax.astype(f32)
@@ -320,7 +352,7 @@ def paint_shirt():
     for sx in (1.0, -1.0):
         for yy, col in ((-0.050, True), (0.052, True)):
             lat = np.where(x * sx > 0.05, np.abs(y - (yy + 0.10 * (z - 1.2))), 9.0)
-            lat = np.where((arm["l" if sx > 0 else "r"][0] < 0.12) & (z < 1.40), lat, 9.0)
+            lat = np.where(trunk & (z < 1.40), lat, 9.0)
             groove(lat, 0.0010, 0.00045); stitches(np.abs(lat) - 0.0030, z, 0.0030, 0.0007)
             brk = smooth01(-0.25, 0.05, vnoise(z, np.full(n, sx + yy), 0.05, 21))
             put(line(lat, 0.0016) * brk, RED)
@@ -336,7 +368,7 @@ def paint_shirt():
     dcol = np.where((np.abs(x) < 0.105) & (z > 1.50), np.maximum(dc * 0.86, 0) + 0.0 * rad, 9.0)
     groove(dcol - 0.0170, 0.0011, 0.0005); stitches(dcol - 0.0200, np.arctan2(x, -y) * 0.07, 0.0030, 0.0007)
     # ---- graphics, read from the sheet (x to the athlete's left, z up)
-    F = np.where(fr & (np.maximum(arm["l"][0], arm["r"][0]) < 0.16), 1.0, 0.0); B = np.where(~fr & (np.maximum(arm["l"][0], arm["r"][0]) < 0.16), 1.0, 0.0)
+    F = np.where(fr & trunk, 1.0, 0.0); B = np.where(~fr & trunk, 1.0, 0.0)
     front = [([(-0.045, 1.170), (0.030, 1.224), (0.086, 1.262), (0.158, 1.318)], 0.0085, 1), ([(0.020, 1.216), (0.080, 1.252), (0.120, 1.283)], 0.0050, 2),
              ([(0.082, 1.232), (0.112, 1.258), (0.142, 1.290)], 0.0155, 3), ([(0.112, 1.262), (0.150, 1.298), (0.166, 1.330)], 0.0095, 4),
              ([(0.052, 1.112), (0.094, 1.146), (0.134, 1.200)], 0.0140, 5), ([(0.074, 1.118), (0.116, 1.158), (0.146, 1.212)], 0.0110, 6),
@@ -369,7 +401,7 @@ def paint_shirt():
     decal(MARK, (0, -0.10, 1.508), X3, Z3, 0.058, depth=0.12)
     decal(WORD, (0, -0.12, 1.427), X3, Z3, 0.318, arch=0.006, depth=0.14)
     decal(MARK, (0, 0.08, 1.556), -X3, Z3, 0.056, depth=0.14)
-    decal((WORD[0], WORD[1] * 0), (0, 0.10, 1.472), -X3, Z3, 0.336, arch=0.006, depth=0.16)
+    decal(WORDW, (0, 0.10, 1.472), -X3, Z3, 0.336, arch=0.006, depth=0.16)
     # soft cloth folds: pulled from the armpits, gathered above the waistband
     wr = vnoise(x * 0.35 + 3, z, 0.020, 61, 2) * smooth01(1.24, 1.13, z) * 0.0011
     for sx in (1.0, -1.0):
@@ -444,7 +476,7 @@ def paint_shorts():
         m = (sd == s) & (body > 0.5)
         along = (z - zm) * s; across = -(a_ - 0.047)
         c_ = (np.where(m, along, 9.0), np.where(m, across, 9.0))
-        decal((WORD[0], WORD[1] * 0), None, None, None, L, coords=c_, stretch=1.10)
+        decal(WORDW, None, None, None, L, coords=c_, stretch=1.10)
     X3, Z3 = np.array([1.0, 0, 0]), np.array([0, 0, 1.0])
     decal(MARK, (0, -0.13, 1.077), X3, Z3, 0.064, depth=0.08)
     decal(MARK, (-0.137, -0.12, 0.766), X3, Z3, 0.080, depth=0.12)
@@ -525,7 +557,7 @@ def paint_shin():
     dq = np.where(sh & out & (shin_panel(s, m) < -0.004), m - 0.352, far); groove(dq, 0.0016, 0.0008)
     # ---- instep pad
     ins = part == 1; hw = 0.0
-    Ltot = float(m[ins].max()) if ins.any() else 0.2
+    Ltot = GLOB["Ltot"]
     put((ins & rim) * 1.0, RED, 0.42)
     fe = np.where(ins & out, Ltot - m, far); put(inside(fe - 0.0018), RED, 0.42); groove(fe - 0.0045, 0.0012, 0.0008); stitches(fe - 0.0085, s, 0.0034, 0.0008)
     wing = np.where(ins & out & (m > 0.25 * Ltot), np.abs(s) - (0.036 + 0.010 * smooth01(0.3 * Ltot, Ltot, m)), far)
@@ -534,7 +566,7 @@ def paint_shin():
     # ---- arch band and back: woven elastic and neoprene
     for p_ in (2, 3):
         k = part == p_; COL[k] = BLACK + (CHAR - BLACK) * (0.30 + 0.25 * (web[k] - 0.5))[:, None]; ROU[k] = 0.80; HGT[k] += (0.00010 * web[k] - 0.00013 * lea[k])
-    ab = part == 2; e0, e1 = (m[ab].min(), m[ab].max()) if ab.any() else (0, 1)
+    ab = part == 2; e0, e1 = GLOB["arch"]
     for q in (e0 + 0.006, e1 - 0.006):
         dd = np.where(ab & out, m - q, far); put(line(dd, 0.0016), RED * 0.85, 0.5); stitches(dd - 0.003, s, 0.0034, 0.0008)
     st = part == 3
@@ -562,7 +594,17 @@ def paint_shin():
         right = np.array([1.0, 0, 0]); decal(MARK, None, None, None, 0.046, coords=(np.where(mk, s * sx * 1.0, 9.0), np.where(mk, 0.66 * Ltot - m, 9.0)))
 
 
-{"Body": paint_body, "Shirt": paint_shirt, "Shorts": paint_shorts, "Gloves": paint_gloves, "ShinGuards": paint_shin}[KEY]()
+GLOB = {}
+if KEY == "ShinGuards":
+    pt = np.round(G["p0"][:, 2]); GLOB = {"Ltot": float(G["p0"][pt == 1, 1].max()), "arch": (G["p0"][pt == 2, 1].min(), G["p0"][pt == 2, 1].max())}
+PAINT = {"Body": paint_body, "Shirt": paint_shirt, "Shorts": paint_shorts, "Gloves": paint_gloves, "ShinGuards": paint_shin}[KEY]
+FULL = dict(X=X, NL=NL, TX=TX, TY=TY, COL=COL, ROU=ROU, HGT=HGT); GF = G; ntot = n
+for b0 in range(0, ntot, 1 << 18):                                     # every rule is per texel: work in blocks that fit the cache
+    sl = slice(b0, min(ntot, b0 + (1 << 18))); n = sl.stop - sl.start
+    globals().update({k: v[sl] for k, v in FULL.items()}); G = {k: v[sl] for k, v in GF.items()}
+    PAINT()
+n = ntot; G = GF; globals().update(FULL)
+print("FM_DECAL_HITS", len(HITS))
 print("FM_PAINTED", KEY, "%.1fs" % (time.time() - T0), flush=True)
 
 

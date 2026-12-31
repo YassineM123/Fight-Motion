@@ -1,0 +1,28 @@
+{
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "quality": {
+    "render_scale": 100,
+    "samples": 32,
+    "raytracing": true,
+    "raytrace_scale": 2,
+    "bloom": true,
+    "lights": {
+      "FM_Key": 0.27,
+      "FM_Top": 0.7,
+      "FM_Fill": 0.15,
+      "FM_RimL": 0.75,
+      "FM_RimR": 0.75,
+      "FM_CageGlow": 0.3
+    },
+    "bloom_strength": 0.12,
+    "motion_blur": true,
+    "shadow_rays": 1,
+    "shadow_steps": 6,
+    "motion_blur_steps": 1,
+    "shutter": 0.3
+  },
+  "frames_dir": "C:\\AI-Video\\fightmotion\\projects\\beginner_vs_pro\\frames_1ec60e",
+  "report": "C:\\AI-Video\\fightmotion\\projects\\beginner_vs_pro\\motion_1ec60e.json"
+}
