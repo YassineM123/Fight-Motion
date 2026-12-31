@@ -8,7 +8,7 @@ WARM, COOL = (1.0, 0.72, 0.42), (0.72, 0.85, 1.0)
 
 
 def _leather(c, coat=0.12):
-    return lambda n: pbr(n, "leather", tint=c, rough=1.0, metal=0.0, depth=0.0012, coat=coat, vary=0.12)
+    return lambda n: pbr(n, "leather", tint=c, rough=1.0, metal=0.0, depth=0.0006, coat=coat, vary=0.12)
 
 
 def _paint(c, rough=1.0):
@@ -92,10 +92,10 @@ def M(key):
     return CACHE[key]
 
 
-def P(file, rough=0.55, emission=0.0, alpha=False, tint=(1, 1, 1)):
+def P(file, rough=0.55, emission=0.0, alpha=False, tint=(1, 1, 1), repeat=False, metal=0.0, tag=""):
     """Printed graphic from assets/world/graphics."""
-    name = "FMW_print_%s%s" % (file.split(".")[0], "_e" if emission else "")
-    return printed(name, file, rough=rough, emission=emission, alpha=alpha, tint=tint)
+    name = "FMW_print_%s%s%s" % (file.split(".")[0], "_e" if emission else "", tag)
+    return printed(name, file, rough=rough, emission=emission, alpha=alpha, tint=tint, repeat=repeat, metal=metal)
 
 
 __all__ = ["M", "P", "RED", "WHITE", "BLACK", "BLUE", "WARM", "COOL"]

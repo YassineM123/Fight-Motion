@@ -21,15 +21,13 @@ def _headgear(p, T, color="black"):
     """Head guard standing on its base at the origin, face to -Y."""
     c, k = M("leather_" + color), M("foam")
     p.sphere(0.118, (0, 0, 0.122), c, scale=(0.94, 1.04, 1.03), seg=28, rings=16, M=T)
-    p.sphere(0.086, (0, -0.066, 0.108), k, scale=(0.84, 0.62, 0.98), seg=20, rings=12, M=T)
+    p.sphere(0.09, (0, -0.078, 0.104), k, scale=(0.80, 0.62, 0.92), seg=20, rings=12, M=T)
     for sx in (-1, 1):
-        p.sphere(0.046, (sx * 0.066, -0.088, 0.078), c, scale=(0.62, 0.9, 1.25), seg=16, rings=10, M=T)
+        p.sphere(0.046, (sx * 0.07, -0.082, 0.082), c, scale=(0.60, 0.95, 1.1), seg=16, rings=10, M=T)
         p.cyl(0.02, 0.006, mat=k, seg=14, M=T @ xf((sx * 0.111, 0.0, 0.118), (0, 90 * sx, 0)))
-    p.sphere(0.06, (0, -0.094, 0.186), c, scale=(1.3, 0.5, 0.52), seg=18, rings=10, M=T)
-    p.sphere(0.03, (0, -0.108, 0.026), c, scale=(1.5, 0.8, 0.75), seg=14, rings=8, M=T)
-    p.sign(0.07, 0.035, (0, -0.1245, 0.188), mat=P("patch_red.png" if color != "red" else "patch_black.png"), M=T)
-    p.torus(0.05, 0.004, (0, 0.02, 0.238), mat=M("leather_white"), seg=16, sub=5, M=T)
-
+    p.sphere(0.06, (0, -0.088, 0.186), c, scale=(1.35, 0.55, 0.56), seg=18, rings=10, M=T)
+    p.sign(0.07, 0.035, (0, -0.1225, 0.190), mat=P("patch_red.png" if color != "red" else "patch_black.png"), M=T)
+    p.torus(0.03, 0.004, (0, 0.01, 0.243), mat=M("leather_black"), seg=16, sub=5, M=T)
 
 def _mitt(p, T, color="black"):
     """Focus mitt lying on its back, target up, fingers to +Y."""

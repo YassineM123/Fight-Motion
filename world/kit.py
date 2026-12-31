@@ -117,7 +117,7 @@ def glow(name, color, strength):
     return flat(name, (0, 0, 0), rough=0.4, emission=color, strength=strength)
 
 
-def printed(name, file, rough=0.5, emission=0.0, alpha=False, tint=(1, 1, 1), folder=None):
+def printed(name, file, rough=0.5, emission=0.0, alpha=False, tint=(1, 1, 1), folder=None, repeat=False, metal=0.0):
     """Graphic on the UV map (assets/world/graphics). emission > 0 lights it with its own picture (screens, neon)."""
     m = bpy.data.materials.get(name)
     if m:
@@ -125,12 +125,12 @@ def printed(name, file, rough=0.5, emission=0.0, alpha=False, tint=(1, 1, 1), fo
     m, N, L, b = _new(name)
     t = N.new("ShaderNodeTexImage")
     t.image = _image(os.path.join(folder or GFX, file), "sRGB")
-    t.extension = 'EXTEND'
+    t.extension = 'REPEAT' if repeat else 'EXTEND'
     mul = N.new("ShaderNodeMix"); mul.data_type, mul.blend_type = 'RGBA', 'MULTIPLY'
     mul.inputs[0].default_value = 1.0
     L.new(t.outputs["Color"], mul.inputs[6]); mul.inputs[7].default_value = (*tint, 1)
     L.new(mul.outputs[2], b.inputs["Base Color"])
-    b.inputs["Roughness"].default_value = rough
+    b.inputs["Roughness"].default_value, b.inputs["Metallic"].default_value = rough, metal
     if emission > 0:
         L.new(mul.outputs[2], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = emission
     if alpha:

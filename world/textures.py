@@ -240,7 +240,7 @@ def steel(n):
 def paint(n):
     """Painted metal, chipped down to dark steel and rust. Colour is near white: tinted in the material."""
     big, mid, fine = fbm(n, 4, 5, 81), fbm(n, 24, 4, 82), fbm(n, 256, 2, 83)
-    chip = smooth(0.25 * big + 0.45 * mid + 0.30 * fbm(n, 64, 3, 87), 0.71, 0.74)
+    chip = smooth(0.25 * big + 0.45 * mid + 0.30 * fbm(n, 64, 3, 87), 0.745, 0.77)
     rust = smooth(0.5 * fbm(n, 6, 4, 84) + 0.5 * mid, 0.60, 0.72) * chip
     scratch = blur(lines(n, 30, 85, 0.3, 1, 0.15), 0.5)
     run = fbm(n, 64, 3, 86, cy=2)

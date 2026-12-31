@@ -79,6 +79,8 @@ def shoot_items(names, size=640, samples=40):
         lo, hi = bounds(ob)
         if kind == "hang":
             ob.location.z = -lo.z + 0.5
+        elif kind == "wall" and lo.z < 0.3:
+            ob.location.z = 1.5 - (lo.z + hi.z) / 2
         wall.hide_render = kind != "wall"
         bpy.context.view_layer.update()
         lo, hi = bounds(ob)
