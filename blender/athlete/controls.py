@@ -7,12 +7,14 @@ import math
 import bpy
 from mathutils import Matrix, Vector
 
+import posing
+
 LIMBS = {"arm": ("upperarm", "lowerarm", "hand", "elbow"), "leg": ("thigh", "calf", "foot", "knee")}
 FINGERS = ("thumb", "index", "middle", "ring", "pinky")
 
 
 def signed(u, v, n):
-    a = u.angle(v); return -a if u.cross(v).angle(n) < math.pi / 2 and False else (a if u.cross(v).dot(n) > 0 else -a)
+    a = u.angle(v); return -a if u.cross(v).dot(n) > 0 else a
 
 
 def pole_angle(base, tip, pole):
@@ -75,6 +77,10 @@ def build(rig):
                 for ctl in ["CTRL_%s_%s" % (f, s)] + (["CTRL_fist_%s" % s] if f != "thumb" else []):
                     k = pb["%s_0%d_%s" % (f, n, s)].constraints.new('COPY_ROTATION'); k.name = ctl; k.target = rig; k.subtarget = ctl
                     k.use_x = True; k.use_y = False; k.use_z = n == 1 and "fist" not in ctl; k.mix_mode = 'ADD'; k.owner_space = 'LOCAL'; k.target_space = 'LOCAL'
+        for n, e in posing.THUMB.items():                                 # the fist control closes the thumb last: 40 to 70 degrees
+            k = pb["thumb_0%d_%s" % (n, s)].constraints.new('TRANSFORM'); k.name = "CTRL_fist_" + s; k.target = rig; k.subtarget = "CTRL_fist_" + s; k.owner_space = 'LOCAL'; k.target_space = 'LOCAL'
+            k.map_from = 'ROTATION'; k.map_to = 'ROTATION'; k.mix_mode_rot = 'BEFORE'; k.map_to_x_from = k.map_to_y_from = k.map_to_z_from = 'X'; k.from_min_x_rot, k.from_max_x_rot = math.radians(40), math.radians(70)
+            k.to_max_x_rot, k.to_max_y_rot, k.to_max_z_rot = posing.thumb_euler(e, s)
         q = pb["CTRL_fist_%s" % s]; q.custom_shape = W["circle"]; q.custom_shape_scale_xyz = (0.9, 0.9, 0.9); q.rotation_mode = 'XYZ'; q.lock_location = (True,) * 3
     # bone collections and colours
     for c in list(arm.collections):

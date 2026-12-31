@@ -1,0 +1,13 @@
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+FM_SHIRT_RINGS [(40, 1.325, 1.408), (40, 1.325, 1.408), (84, 1.546, 1.618), (84, 1.019, 1.065)]
+FM_TOPO FM_Shirt {'verts': 7358, 'faces': 7236, 'quads': 7236, 'tris': 0, 'ngons': 0, 'boundary': 248, 'nonmanifold': 0, 'loose': 0, 'degenerate': 0}
+FM_TOPO FM_Shorts {'verts': 3561, 'faces': 3456, 'quads': 3456, 'tris': 0, 'ngons': 0, 'boundary': 212, 'nonmanifold': 0, 'loose': 0, 'degenerate': 0}
+Info: Saved as "s3_cloth.blend"
+FM_SAVED s3_cloth.blend
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+Read blend: "C:\AI-Video\fightmotion\assets\character\build\s2_low.blend"
+
+Blender quit

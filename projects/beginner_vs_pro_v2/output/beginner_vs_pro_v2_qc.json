@@ -1,0 +1,315 @@
+{
+  "file": "C:\\AI-Video\\fightmotion\\projects\\beginner_vs_pro_v2\\output\\beginner_vs_pro_v2.mp4",
+  "verdict": "PASS",
+  "failed": 0,
+  "warnings": 0,
+  "stream": {
+    "width": 1920,
+    "height": 1080,
+    "codec": "h264",
+    "profile": "High",
+    "pix_fmt": "yuv420p",
+    "fps_avg": "60/1",
+    "fps_base": "60/1",
+    "fps": 60.0,
+    "frames": 2400,
+    "duration": 40.0,
+    "container_duration": 40.0,
+    "bit_rate": 3834401,
+    "audio": [],
+    "format": "mov,mp4,m4a,3gp,3g2,mj2"
+  },
+  "checks": [
+    {
+      "check": "container is MP4",
+      "ok": true,
+      "value": "mov,mp4,m4a,3gp,3g2,mj2",
+      "expected": "mp4",
+      "severity": "fail"
+    },
+    {
+      "check": "video codec is H.264",
+      "ok": true,
+      "value": "h264",
+      "expected": "h264",
+      "severity": "fail"
+    },
+    {
+      "check": "pixel format yuv420p",
+      "ok": true,
+      "value": "yuv420p",
+      "expected": "yuv420p",
+      "severity": "fail"
+    },
+    {
+      "check": "resolution",
+      "ok": true,
+      "value": "1920x1080",
+      "expected": "1920x1080",
+      "severity": "fail"
+    },
+    {
+      "check": "exact frame rate",
+      "ok": true,
+      "value": "60/1",
+      "expected": "60/1",
+      "severity": "fail"
+    },
+    {
+      "check": "frame count",
+      "ok": true,
+      "value": 2400,
+      "expected": 2400,
+      "severity": "fail"
+    },
+    {
+      "check": "duration (s)",
+      "ok": true,
+      "value": 40.0,
+      "expected": 40.0,
+      "severity": "fail"
+    },
+    {
+      "check": "decoded frames == container frames",
+      "ok": true,
+      "value": 2400,
+      "expected": 2400,
+      "severity": "fail"
+    },
+    {
+      "check": "no black frames",
+      "ok": true,
+      "value": 0,
+      "expected": 0,
+      "severity": "fail"
+    },
+    {
+      "check": "no frozen runs (> 3 identical frames)",
+      "ok": true,
+      "value": 0,
+      "expected": "<= 3",
+      "severity": "fail"
+    },
+    {
+      "check": "luminance flicker (p99 jump, 0-255)",
+      "ok": true,
+      "value": 0.309,
+      "expected": "< 3.0",
+      "severity": "fail"
+    },
+    {
+      "check": "no hard visual discontinuities",
+      "ok": true,
+      "value": 0,
+      "expected": "<= 0 (scene cuts)",
+      "severity": "warn"
+    },
+    {
+      "check": "sharpness (Laplacian variance, subject crop)",
+      "ok": true,
+      "value": 294.8,
+      "expected": "> 25",
+      "severity": "warn"
+    },
+    {
+      "check": "subject visible in every frame",
+      "ok": true,
+      "value": 1.0,
+      "expected": "> 0.995",
+      "severity": "fail"
+    },
+    {
+      "check": "character consistency (visible-body area variation)",
+      "ok": true,
+      "value": 0.059,
+      "expected": "< 0.45",
+      "severity": "warn"
+    },
+    {
+      "check": "subject position stable (max centroid jump / frame)",
+      "ok": true,
+      "value": 0.0205,
+      "expected": "< 0.08",
+      "severity": "warn"
+    },
+    {
+      "check": "[beginner] full body inside frame",
+      "ok": true,
+      "value": "u 0.06-0.37, v 0.23-0.83",
+      "expected": "0.02-0.98",
+      "severity": "fail"
+    },
+    {
+      "check": "[beginner] feet never below the floor",
+      "ok": true,
+      "value": -0.0,
+      "expected": "> -0.012 m",
+      "severity": "fail"
+    },
+    {
+      "check": "[beginner] planted feet do not slide",
+      "ok": true,
+      "value": 0.00049,
+      "expected": "< 0.004 m/frame",
+      "severity": "fail"
+    },
+    {
+      "check": "[beginner] peak hand speed plausible",
+      "ok": true,
+      "value": 6.01,
+      "expected": "2-16 m/s",
+      "severity": "warn"
+    },
+    {
+      "check": "[beginner] no joint pops (hips, head, knees, ankles)",
+      "ok": true,
+      "value": 0.0447,
+      "expected": "< 0.12 m between frames",
+      "severity": "fail"
+    },
+    {
+      "check": "[beginner] baked animation matches the planned motion",
+      "ok": true,
+      "value": 4.768953623117584e-07,
+      "expected": "< 1e-3 m",
+      "severity": "fail"
+    },
+    {
+      "check": "[beginner] elbow / knee angles within anatomical range",
+      "ok": true,
+      "value": "elbow 52-165, knee 103-160",
+      "expected": "elbow 20-179.5, knee 40-179.5",
+      "severity": "fail"
+    },
+    {
+      "check": "[beginner] bone lengths constant (no morphing)",
+      "ok": true,
+      "value": 2.814250348870395e-07,
+      "expected": "< 1e-4 m",
+      "severity": "fail"
+    },
+    {
+      "check": "[pro] full body inside frame",
+      "ok": true,
+      "value": "u 0.61-0.85, v 0.23-0.83",
+      "expected": "0.02-0.98",
+      "severity": "fail"
+    },
+    {
+      "check": "[pro] feet never below the floor",
+      "ok": true,
+      "value": -0.0,
+      "expected": "> -0.012 m",
+      "severity": "fail"
+    },
+    {
+      "check": "[pro] planted feet do not slide",
+      "ok": true,
+      "value": 0.00019,
+      "expected": "< 0.004 m/frame",
+      "severity": "fail"
+    },
+    {
+      "check": "[pro] peak hand speed plausible",
+      "ok": true,
+      "value": 4.77,
+      "expected": "2-16 m/s",
+      "severity": "warn"
+    },
+    {
+      "check": "[pro] no joint pops (hips, head, knees, ankles)",
+      "ok": true,
+      "value": 0.0354,
+      "expected": "< 0.12 m between frames",
+      "severity": "fail"
+    },
+    {
+      "check": "[pro] baked animation matches the planned motion",
+      "ok": true,
+      "value": 4.872018910727446e-07,
+      "expected": "< 1e-3 m",
+      "severity": "fail"
+    },
+    {
+      "check": "[pro] elbow / knee angles within anatomical range",
+      "ok": true,
+      "value": "elbow 37-164, knee 72-160",
+      "expected": "elbow 20-179.5, knee 40-179.5",
+      "severity": "fail"
+    },
+    {
+      "check": "[pro] bone lengths constant (no morphing)",
+      "ok": true,
+      "value": 3.84398498365357e-07,
+      "expected": "< 1e-4 m",
+      "severity": "fail"
+    }
+  ],
+  "motion": {
+    "beginner": {
+      "scene": "beginner",
+      "frames": 2400,
+      "fps": 60,
+      "min_foot_z": -3.725290298461914e-08,
+      "max_planted_slide": 0.0004929318105131197,
+      "peak_hand_speed": 6.010629248468334,
+      "max_joint_jump": 0.04469083620963033,
+      "max_joint_jump_at": [
+        "head",
+        1053
+      ],
+      "min_elbow_deg": 52.22319609199978,
+      "max_elbow_deg": 165.49507377805875,
+      "min_knee_deg": 102.65045541344725,
+      "max_knee_deg": 160.13317037392363,
+      "framing": {
+        "min_u": 0.05835133996520986,
+        "max_u": 0.36740405662948045,
+        "min_v": 0.2265043537170922,
+        "max_v": 0.8276482318693661
+      },
+      "has_strikes": true,
+      "max_solver_error": 4.768953623117584e-07,
+      "max_bone_length_error": 2.814250348870395e-07,
+      "min_ball_to_head": 0.2690868439890066,
+      "min_ball_at": 34.166666666666664,
+      "loop_gap": 0.0033235331053206394
+    },
+    "pro": {
+      "scene": "pro",
+      "frames": 2400,
+      "fps": 60,
+      "min_foot_z": -3.725290298461914e-08,
+      "max_planted_slide": 0.0001897596656811075,
+      "peak_hand_speed": 4.765050271680316,
+      "max_joint_jump": 0.03538997027651761,
+      "max_joint_jump_at": [
+        "calf_r",
+        1571
+      ],
+      "min_elbow_deg": 36.92829884207687,
+      "max_elbow_deg": 164.11140039561923,
+      "min_knee_deg": 71.72711545567302,
+      "max_knee_deg": 160.1160949009986,
+      "framing": {
+        "min_u": 0.6062825693803933,
+        "max_u": 0.8517142129662327,
+        "min_v": 0.2282504348947173,
+        "max_v": 0.8326334308652376
+      },
+      "has_strikes": true,
+      "max_solver_error": 4.872018910727446e-07,
+      "max_bone_length_error": 3.84398498365357e-07,
+      "min_ball_to_head": 0.3029832318019202,
+      "min_ball_at": 34.75,
+      "loop_gap": 0.0027491225442580177
+    }
+  },
+  "frame_stats": {
+    "mean_luma": 29.73,
+    "median_frame_diff": 0.359,
+    "median_sharpness": 294.8,
+    "frozen_frames": 0
+  },
+  "contact_sheet": "C:\\AI-Video\\fightmotion\\projects\\beginner_vs_pro_v2\\output\\beginner_vs_pro_v2_contact_sheet.jpg"
+}

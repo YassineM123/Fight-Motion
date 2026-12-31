@@ -324,7 +324,7 @@ def cmd_control(a):
 
 def cmd_duo(a):
     from fm_core import duo_render
-    out, rep = duo_render.render(a.preset, a.scale, log=log)
+    out, rep = duo_render.render(a.preset, a.scale, a.character, log=log)
     return 0 if rep["verdict"] == "PASS" else 2
 
 
@@ -439,6 +439,8 @@ def main(argv=None):
     p.set_defaults(fn=cmd_qc)
     p = sub.add_parser("duo", help="BEGINNER VS PRO: 40 s comparison video with two athletes (continues an interrupted render)")
     p.add_argument("--preset", default="quality"); p.add_argument("--scale", type=int, help="render size in percent, for tests")
+    p.add_argument("--character", default="athlete", choices=["athlete", "classic"],
+                   help="athlete = reference-matched character, 60 fps (projects/beginner_vs_pro_v2); classic = first version, 30 fps")
     p.set_defaults(fn=cmd_duo)
     p = sub.add_parser("drive", help="driving video (3D motion, no graphics) for the Kaggle / Wan Animate 2 notebook")
     p.add_argument("name"); p.add_argument("--scene"); p.add_argument("--out")

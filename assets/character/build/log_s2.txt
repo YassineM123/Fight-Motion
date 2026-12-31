@@ -1,0 +1,17 @@
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+FM_HEAD rings 15, cap faces 110, tris 0
+FM_FIT 0 {'chest': 114.97, 'chest_z': 1.39, 'waist': 83.42, 'waist_z': 1.14, 'upperarm': 43.11, 'lowerarm': 34.03, 'thigh': 63.82, 'calf': 46.34, 'shoulder': 47.12}
+FM_FIT 1 {'chest': 112.54, 'chest_z': 1.4, 'waist': 81.99, 'waist_z': 1.14, 'upperarm': 41.18, 'lowerarm': 36.2, 'thigh': 61.36, 'calf': 45.46, 'shoulder': 46.84}
+FM_FIT 2 {'chest': 112.04, 'chest_z': 1.4, 'waist': 82.0, 'waist_z': 1.14, 'upperarm': 41.03, 'lowerarm': 36.47, 'thigh': 60.55, 'calf': 43.62, 'shoulder': 46.79}
+FM_FIT 3 {'chest': 112.0, 'chest_z': 1.4, 'waist': 82.0, 'waist_z': 1.14, 'upperarm': 41.01, 'lowerarm': 36.5, 'thigh': 60.5, 'calf': 43.51, 'shoulder': 46.79}
+FM_MEASURE {"chest": 112.0, "chest_z": 1.4, "waist": 82.0, "waist_z": 1.14, "upperarm": 41.01, "lowerarm": 36.5, "thigh": 60.5, "calf": 43.51, "height": 185.06, "inseam": 87.05, "head": 22.87, "foot": 27.97, "span": 190.3, "shoulder": 46.79, "deltoid_to_deltoid": 62.3, "neck": 53.27}
+Info: Saved as "s2.blend"
+Info: Saved copy as "s2_low.blend"
+FM_S2_SAVED 39762
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+Read blend: "C:\AI-Video\fightmotion\assets\character\build\s1.blend"
+
+Blender quit

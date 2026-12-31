@@ -1,0 +1,4 @@
+FM_PAINT Shirt texels 9035749 coverage 0.54 0.28 mm/texel 7.4s
+FM_DECAL_HITS 35
+FM_PAINTED Shirt 106.9s
+FM_TEX_DONE Shirt 121.6s

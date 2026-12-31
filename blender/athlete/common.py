@@ -12,6 +12,8 @@ WORK = os.path.join(OUT, "build")
 # The specification of the character (centimetres), as given by the brief.
 SPEC = {"height": 185.0, "shoulder": 53.0, "chest": 112.0, "waist": 82.0, "biceps": 41.0, "inseam": 87.0,
         "head": 23.0, "foot": 28.0, "span": 190.0}
+HAND_WIDE = 1.13                      # breadth of the hand against the base body, from the gloves of the sheet
+SPECULAR = {"Body": 0.35, "Shirt": 0.12, "Shorts": 0.12, "Gloves": 0.32, "ShinGuards": 0.30}      # material highlight strength (0.5 = plain plastic); black cloth stays black
 PALETTE = {"black": "#080808", "charcoal": "#181818", "red": "#D50016", "white": "#FFFFFF", "skin": "#E5E5E5"}
 
 

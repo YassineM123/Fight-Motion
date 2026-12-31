@@ -1,0 +1,16 @@
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+FM_HIDDEN 11239 of 39762 skin vertices, 1.0s
+FM_UV ShinGuards charts 16 8.4s
+FM_AO 11.7s
+FM_EXPORT ShinGuards low tris 22448 dense tris 359168 12.0s
+FM_TOPO FM_ShinGuards {'verts': 11236, 'faces': 11224, 'quads': 11224, 'tris': 0, 'ngons': 0, 'boundary': 0, 'nonmanifold': 0, 'loose': 0, 'degenerate': 0}
+Info: Saved as "s4_ShinGuards.blend"
+FM_SAVED s4_ShinGuards.blend
+FM_PART_DONE ShinGuards 12.1s
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+Read blend: "C:\AI-Video\fightmotion\assets\character\build\s2_low.blend"
+
+Blender quit

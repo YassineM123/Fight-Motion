@@ -1,7 +1,7 @@
 """Poses by bone direction: {bone: (direction, twist in degrees)}, armature space, +X = athlete's left, -Y = forward."""
 import math
 
-from mathutils import Matrix, Vector
+from mathutils import Euler, Matrix, Vector
 
 
 def order(rig):
@@ -53,12 +53,12 @@ def neutral(rig):
 
 # relaxed stance of the character sheet
 STANCE = {
-    "clavicle_l": ((0.188, 0.012, -0.036), 0),
-    "upperarm_l": ((0.34, 0.07, -0.94), 30),
-    "lowerarm_l": ((0.06, -0.40, -0.91), 4),
-    "hand_l": ((-0.10, -0.20, -0.97), 0),
-    "thigh_l": ((0.155, -0.09, -0.985), 14),
-    "calf_l": ((0.115, 0.085, -0.99), 6),
+    "clavicle_l": ((0.180, 0.030, -0.046), 0),
+    "upperarm_l": ((0.31, 0.13, -0.95), 8),
+    "lowerarm_l": ((0.06, -0.40, -0.91), 16),
+    "hand_l": ((-0.06, -0.20, -0.97), 0),
+    "thigh_l": ((0.125, -0.085, -0.985), 0),
+    "calf_l": ((0.085, 0.095, -0.99), -2),
     "foot_l": ((0.36, -0.82, -0.44), 0),
 }
 
@@ -69,8 +69,25 @@ def fist(rig, amount=0.5, sides="lr"):
         for f, k in (("index", 0.9), ("middle", 1.0), ("ring", 1.05), ("pinky", 1.1)):
             for j, deg in ((1, 62), (2, 80), (3, 48)):
                 p = rig.pose.bones["%s_0%d_%s" % (f, j, s)]; p.matrix_basis = Matrix.Rotation(math.radians(deg * amount * k) * CURL, 4, 'X')
+        w = min(1.0, max(0.0, (amount - 0.55) / 0.45))                   # the thumb closes last, over the index finger
+        for j, e in THUMB.items():
+            rig.pose.bones["thumb_0%d_%s" % (j, s)].matrix_basis = thumb_euler(e, s, w).to_matrix().to_4x4()
+
+
+# joint angles (degrees, left hand) that lay the thumb on the middle segment of the index finger of a closed fist
+THUMB = {1: (39.1, -13.8, -40.7), 2: (-2.2, 0.0, 13.2), 3: (16.0, 0.0, 0.0)}
+
+
+def thumb_euler(e, side, w=1.0):
+    m = 1 if side == "l" else -1
+    return Euler([math.radians(v * w) for v in (e[0], e[1] * m, e[2] * m)])
 
 
 CURL = 1.0
 
 
+def stance(rig, curl=0.40):
+    apply(rig, both(STANCE)); fist(rig, curl)
+    for s in "lr":                                                       # the thumb hangs down beside the fingers
+        for j, e in {1: (22, -6, -16), 2: (12, 0, 5), 3: (16, 0, 0)}.items():
+            rig.pose.bones["thumb_0%d_%s" % (j, s)].matrix_basis = thumb_euler(e, s).to_matrix().to_4x4()

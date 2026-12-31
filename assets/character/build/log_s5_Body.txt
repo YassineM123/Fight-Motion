@@ -1,0 +1,4 @@
+FM_PAINT Body texels 9180171 coverage 0.55 0.48 mm/texel 8.2s
+FM_DECAL_HITS 0
+FM_PAINTED Body 13.2s
+FM_TEX_DONE Body 30.2s

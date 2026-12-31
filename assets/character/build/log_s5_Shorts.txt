@@ -1,0 +1,4 @@
+FM_PAINT Shorts texels 10002129 coverage 0.60 0.22 mm/texel 8.2s
+FM_DECAL_HITS 39
+FM_PAINTED Shorts 79.2s
+FM_TEX_DONE Shorts 95.2s

@@ -1,0 +1,4 @@
+FM_PAINT ShinGuards texels 10772986 coverage 0.64 0.18 mm/texel 16.3s
+FM_DECAL_HITS 20
+FM_PAINTED ShinGuards 38.6s
+FM_TEX_DONE ShinGuards 57.2s

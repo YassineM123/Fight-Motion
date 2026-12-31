@@ -1,0 +1,37 @@
+{
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "quality": {
+    "render_scale": 100,
+    "samples": 16,
+    "raytracing": true,
+    "raytrace_scale": 2,
+    "bloom": true,
+    "lights": {
+      "FM_Key": 0.27,
+      "FM_Top": 0.7,
+      "FM_Fill": 0.15,
+      "FM_RimL": 0.75,
+      "FM_RimR": 0.75,
+      "FM_CageGlow": 0.3
+    },
+    "bloom_strength": 0.12,
+    "motion_blur": false,
+    "shadow_rays": 1,
+    "shadow_steps": 6,
+    "motion_blur_steps": 1,
+    "shutter": 0.5,
+    "blur_speed": 1.2,
+    "trace_max_roughness": 0.3,
+    "fill_shadows": false,
+    "duo_lights": {
+      "key": 0.75,
+      "fill": 0.8
+    }
+  },
+  "frames_dir": "C:\\AI-Video\\fightmotion\\projects\\beginner_vs_pro_v2\\frames_8c508d",
+  "character": "athlete",
+  "report": "C:\\AI-Video\\fightmotion\\projects\\beginner_vs_pro_v2\\motion_8c508d.json",
+  "textures": "C:\\AI-Video\\fightmotion\\projects\\beginner_vs_pro_v2\\textures"
+}

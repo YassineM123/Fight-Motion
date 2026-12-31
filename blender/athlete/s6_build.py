@@ -42,19 +42,37 @@ def material(k):
     mx = N.new("ShaderNodeMix"); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.location = (0, 200); mx.inputs[0].default_value = 0.6
     L.new(col.outputs[0], mx.inputs[6]); L.new(ao.outputs[0], mx.inputs[7]); L.new(mx.outputs[2], bs.inputs["Base Color"])
     L.new(rou.outputs[0], bs.inputs["Roughness"]); L.new(nor.outputs[0], nm.inputs["Color"]); L.new(nm.outputs[0], bs.inputs["Normal"])
-    bs.inputs["Specular IOR Level"].default_value = {"Body": 0.35, "Shirt": 0.30, "Shorts": 0.35}.get(k, 0.5)
+    bs.inputs["Specular IOR Level"].default_value = SPECULAR[k]
     if k in ("Shirt", "Shorts"):
-        bs.inputs["Sheen Weight"].default_value = 0.06; bs.inputs["Sheen Roughness"].default_value = 0.5
+        bs.inputs["Sheen Weight"].default_value = 0.012; bs.inputs["Sheen Roughness"].default_value = 0.5
     N.active = col
     return m
 
 
+def clean_weights(o, most=4):
+    """At most four bones per vertex, adding up to exactly one: every engine then deforms the mesh alike."""
+    for g in list(o.vertex_groups):
+        if g.name not in rig.data.bones and not g.name.startswith("fm_"):
+            o.vertex_groups.remove(g)                                    # helper groups of the base mesh
+    bones = {g.index: g for g in o.vertex_groups if g.name in rig.data.bones}
+    for v in o.data.vertices:
+        w = sorted(((g.weight, g.group) for g in v.groups if g.group in bones), reverse=True); s = sum(x for x, _ in w[:most])
+        for x, i in w[most:]:
+            bones[i].remove([v.index])
+        for x, i in w[:most]:
+            bones[i].add([v.index], x / s, 'REPLACE')
+
+
 for k, o in OB.items():
-    o.data.materials.clear(); o.data.materials.append(material(k))
+    o.data.materials.clear(); o.data.materials.append(material(k)); clean_weights(o)
     o.parent = rig
     md = o.modifiers.new("Armature", 'ARMATURE'); md.object = rig; md.use_deform_preserve_volume = False
     for p in o.data.polygons:
         p.use_smooth = True; p.material_index = 0
+md = OB["Body"].modifiers.new("Hide covered skin", 'MASK'); md.vertex_group = "fm_covered"; md.invert_vertex_group = True; md.show_viewport = False
+for k in ("Body", "Shirt", "Shorts"):                                     # rounder outlines in renders; exports use the base mesh
+    md = OB[k].modifiers.new("Render smooth", 'SUBSURF'); md.levels = 0; md.render_levels = 1; md.boundary_smooth = 'PRESERVE_CORNERS'; md.show_viewport = False
+
 import posing                                                            # noqa: E402
 import controls                                                          # noqa: E402
 

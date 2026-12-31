@@ -60,7 +60,7 @@
    "travel_forward_m": 0.0,
    "travel_left_m": 0.0,
    "events": [],
-   "keys": 5234
+   "keys": 5221
   },
   {
    "action": "FM_Guard_ToLow",
@@ -136,19 +136,19 @@
    "category": "Boxing",
    "note": "",
    "loop": false,
-   "frames": 48,
-   "seconds": 0.783,
+   "frames": 51,
+   "seconds": 0.833,
    "travel_forward_m": 0.0,
    "travel_left_m": 0.0,
    "events": [
     {
-     "t": 0.28,
+     "t": 0.33,
      "strike": "rear_hook",
      "limb": "hand_r",
-     "frame": 18
+     "frame": 21
     }
    ],
-   "keys": 5701
+   "keys": 6067
   },
   {
    "action": "FM_Boxing_Uppercut_Lead",
@@ -525,7 +525,7 @@
      "frame": 24
     }
    ],
-   "keys": 11943
+   "keys": 11977
   },
   {
    "action": "FM_MMA_Knee_Lead",
@@ -544,26 +544,26 @@
      "frame": 24
     }
    ],
-   "keys": 11882
+   "keys": 11879
   },
   {
    "action": "FM_MMA_Elbow_Rear",
    "category": "MMA",
    "note": "",
    "loop": false,
-   "frames": 60,
-   "seconds": 0.983,
+   "frames": 64,
+   "seconds": 1.05,
    "travel_forward_m": 0.0,
    "travel_left_m": 0.0,
    "events": [
     {
-     "t": 0.39,
+     "t": 0.45,
      "strike": "rear_elbow",
      "limb": "lowerarm_r",
-     "frame": 24
+     "frame": 28
     }
    ],
-   "keys": 6655
+   "keys": 7061
   },
   {
    "action": "FM_MMA_Elbow_Lead",
@@ -582,7 +582,7 @@
      "frame": 24
     }
    ],
-   "keys": 6799
+   "keys": 6792
   },
   {
    "action": "FM_MMA_Elbow_Up",
@@ -749,7 +749,7 @@
      "frame": 12
     }
    ],
-   "keys": 4279
+   "keys": 4464
   },
   {
    "action": "FM_Defense_Block_High_Right",
@@ -1060,7 +1060,7 @@
    "travel_forward_m": 0.36,
    "travel_left_m": 0.0,
    "events": [],
-   "keys": 16623
+   "keys": 16667
   },
   {
    "action": "FM_Fall_Forward_Knees",
@@ -1085,7 +1085,7 @@
      "frame": 71
     }
    ],
-   "keys": 16122
+   "keys": 16267
   },
   {
    "action": "FM_Recover_GetUp_Front",
@@ -1097,7 +1097,7 @@
    "travel_forward_m": -0.45,
    "travel_left_m": 0.0,
    "events": [],
-   "keys": 15185
+   "keys": 15278
   }
  ]
 }

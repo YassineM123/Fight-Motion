@@ -2,8 +2,9 @@
 
   blender -b assets/fm_base.blend --python render_duo.py -- --spec spec.json
 
-Uses the same character, rig solver, materials and render settings as
-render_scene.py.  The athlete is duplicated, an open octagon is built around
+The arena, rig solver and render settings are those of render_scene.py; the
+character is assets/character/FM_Athlete.blend (athlete_rig.py) or, with
+"character": "classic", the old one in fm_base.blend.  The athlete is duplicated, an open octagon is built around
 both of them, and the choreography comes from fm_core/duo.py.  No text or logo
 is placed in the arena; titles are added afterwards (fm_core/duo_overlay.py).
 Frames are PNG files; existing frames are skipped, so a render can be resumed.
@@ -23,6 +24,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 sys.path.insert(0, ROOT)
 from fm_core import duo, motion  # noqa: E402
+import athlete_rig  # noqa: E402
 import fm_rig  # noqa: E402
 from build_base import add_area, add_box, add_cyl, add_quad, args_after_dashes, hex_rgb, new_mat  # noqa: E402
 from render_scene import joints_world, motion_report, setup_render, verify_against_blender, TRACKED  # noqa: E402
@@ -53,8 +55,9 @@ def duplicate_athlete(suffix):
     return rig
 
 
-def bake(arm, script, place, facing, n, fps):
-    rig = fm_rig.Rig(arm)
+def bake(arm, script, place, facing, n, fps, solver=fm_rig.Rig, only=None):
+    """Keys the whole choreography, or just the frames in `only` (stills: track and local are then dicts by frame index)."""
+    rig = solver(arm)
     arm.rotation_mode = 'XYZ'
     arm.location = (place[0], place[1], 0.0)
     arm.rotation_euler = (0.0, 0.0, math.radians(facing))
@@ -63,13 +66,13 @@ def bake(arm, script, place, facing, n, fps):
     M = Matrix.Translation((place[0], place[1], 0.0)) @ Matrix.Rotation(math.radians(facing), 4, 'Z')
     body = bpy.data.objects["FM_Body"]
     head_top = max(v.co.z for v in body.data.vertices) - rig.H0["head"].z
-    keyed, prev, track, local = rig.animated_bones(), {}, [], []
+    keyed, prev, track, local = rig.animated_bones(), {}, {}, {}
     rig.apply(script.pose_at(0.0))
-    for f in range(1, n + 1):
+    for f in (only or range(1, n + 1)):
         Hd = rig.apply(script.pose_at((f - 1) / fps), frame_no=f, prev=prev, keyed=keyed)
-        track.append(joints_world(rig, Hd, M, head_top))
-        local.append({k: Hd[k].copy() for k in TRACKED})
-    return rig, track, local
+        track[f - 1] = joints_world(rig, Hd, M, head_top)
+        local[f - 1] = {k: Hd[k].copy() for k in TRACKED}
+    return (rig, track, local) if only else (rig, list(track.values()), list(local.values()))
 
 
 # --------------------------------------------------------------------------- arena
@@ -215,13 +218,13 @@ def forward(facing):
     return Vector((math.sin(a), -math.cos(a), 0.0))
 
 
-def animate_props(scripts, reach, n, fps, facing):
+def animate_props(scripts, reach, n, fps, facing, only=None, knuckles={}):
     fwd = forward(facing)
     info = {}
     for who in ("beginner", "pro"):
         p = Vector((*duo.LAYOUT[who], 0.0))
         # the face of the dummy sits exactly where the knuckles of the first jab arrive
-        d = reach[who]["fwd"] + 0.103 - 0.012
+        d = reach[who]["fwd"] + 0.103 - 0.012 + knuckles.get(who, 0.0)
         side = Vector((-fwd.y, fwd.x, 0.0)) * reach["pro"]["left"]
         c = p + fwd * d + side
         root, tilt = build_dummy("DUO_Dummy_" + who, (c.x, c.y), facing, duo.DUMMY["head_z"])
@@ -229,7 +232,8 @@ def animate_props(scripts, reach, n, fps, facing):
         info[who] = {"dummy": [c.x, c.y], "ball": []}
         parts = [o for o in bpy.data.objects if o.name.startswith("DUO_Dummy_" + who) and o.type == 'MESH']
         ball_parts = [o for o in bpy.data.objects if o.name.startswith("DUO_Slip_" + who) and o.type == 'MESH']
-        for f in range(1, n + 1):
+        last_hide = last_vis = None
+        for f in (only or range(1, n + 1)):
             t = (f - 1) / fps
             h = duo.dummy_height(t)
             root.location.z = -2.05 * h
@@ -238,7 +242,7 @@ def animate_props(scripts, reach, n, fps, facing):
             tilt.rotation_euler = (math.radians(-b), math.radians(s), 0.0)      # (it faces the athlete: minus = away from the punch)
             tilt.keyframe_insert("rotation_euler", frame=f)
             hide = h > 0.9995
-            if f == 1 or hide != last_hide:
+            if hide != last_hide:
                 for o in parts:
                     o.hide_render = hide; o.keyframe_insert("hide_render", frame=f)
             last_hide = hide
@@ -249,12 +253,35 @@ def animate_props(scripts, reach, n, fps, facing):
             pivot.rotation_mode = 'QUATERNION'
             pivot.rotation_quaternion = Vector((0, 0, 1)).rotation_difference((Vector((0, 0, 1)) - fwd * math.tan(lean)).normalized())
             pivot.keyframe_insert("location", frame=f); pivot.keyframe_insert("rotation_quaternion", frame=f)
-            if f == 1 or vis != last_vis:
+            if vis != last_vis:
                 for o in ball_parts:
                     o.hide_render = not vis; o.keyframe_insert("hide_render", frame=f)
             last_vis = vis
             info[who]["ball"].append(list(pivot.location) + [vis])
     return info
+
+
+def fast_frames(baked, n, fps, limit):
+    """Frames in which a hand, foot or head moves faster than `limit` m/s: only these get motion blur (it costs 50 % more time)."""
+    fast = set()
+    for _, track, _ in baked.values():
+        for i in range(1, n):
+            if max((track[i][k] - track[i - 1][k]).length for k in ("fist_l", "fist_r", "toe_l", "toe_r", "head_top")) * fps > limit:
+                fast.update(range(i - 1, i + 4))          # frame numbers (from 1) around the step i-1 -> i
+    return {f for f in fast if 1 <= f <= n}
+
+
+def render_range(scene, first, last, blurred):
+    """Renders first..last in runs of equal motion blur setting; existing files are kept."""
+    f = first
+    while f <= last:
+        e, on = f, f in blurred
+        while e < last and ((e + 1) in blurred) == on:
+            e += 1
+        scene.render.use_motion_blur = on
+        scene.frame_start, scene.frame_end = f, e
+        bpy.ops.render.render(animation=True)
+        f = e + 1
 
 
 def main():
@@ -266,6 +293,9 @@ def main():
     quality = spec["quality"]
     scripts = duo.scripts()
     facing = duo.LAYOUT["facing"]
+    new = spec.get("character", "athlete") == "athlete"
+    if new:
+        athlete_rig.load(spec.get("textures"))
     rigs = {"beginner": bpy.data.objects["FM_Rig"]}
     rigs["pro"] = duplicate_athlete("_Pro")
     setup_render(scene, spec)
@@ -278,10 +308,19 @@ def main():
                 ob.modifiers["Smooth"].show_render = ob.modifiers["Smooth"].show_viewport = False
     build_octagon()
     light_athletes(quality)
+    if "trace_max_roughness" in quality:
+        scene.eevee.ray_tracing_options.trace_max_roughness = float(quality["trace_max_roughness"])
+    if not quality.get("fill_shadows", True):            # the wide, weak lights cast no visible shadow
+        for li in bpy.data.lights:
+            if li.name.startswith(("DUO_Fill", "DUO_Back", "FM_Ambient")):
+                li.use_shadow = False
 
-    baked, reach, fwd = {}, {}, forward(facing)
+    baked, reach, fwd, stills = {}, {}, forward(facing), None
+    if spec.get("quick"):                                # stills without baking the whole clip
+        stills = sorted({int(f) for f in spec["frames"]} | {int(round(s.events[0]["t"] * fps)) + 1 for s in scripts.values()})
     for who, arm in rigs.items():
-        rig, track, local = bake(arm, scripts[who], duo.LAYOUT[who], facing, n, fps)
+        rig, track, local = bake(arm, scripts[who], duo.LAYOUT[who], facing, n, fps, 
+                                 athlete_rig.AthleteRig if new else fm_rig.Rig, stills)
         baked[who] = (rig, track, local)
         p = Vector((*duo.LAYOUT[who], 0.0))
         e = scripts[who].events[0]
@@ -289,7 +328,8 @@ def main():
         v = J["fist_l"] - p
         reach[who] = {"fwd": v.dot(fwd), "left": v.dot(Vector((-fwd.y, fwd.x, 0))), "up": v.z}
     print("FM_REACH", json.dumps(reach))
-    props = animate_props(scripts, reach, n, fps, facing)
+    # the new gloves are thicker in front of the tracked fist point: this leaves about 1 cm of pressed-in padding
+    props = animate_props(scripts, reach, n, fps, facing, stills, {"beginner": 0.012, "pro": 0.036} if new else {})
 
     cam = scene.camera
     c = dict(CAMERA, **spec.get("camera", {}))
@@ -303,7 +343,7 @@ def main():
 
     report = {"reach": reach, "fighters": {}}
     aspect = spec["width"] / spec["height"]
-    for who, (rig, track, local) in baked.items():
+    for who, (rig, track, local) in ({} if stills else baked).items():
         rep = motion_report(rig, track, cams, fps, aspect, {"scene_id": who, "motion": {}})
         rep["max_solver_error"], rep["max_bone_length_error"] = verify_against_blender(scene, rigs[who], rig, local, 40)
         gap = [(math.dist(((J["head"] + J["head_top"]) * 0.5)[:], b[:3]), i) for i, (J, b) in enumerate(zip(track, props[who]["ball"])) if b[3]]
@@ -315,7 +355,7 @@ def main():
         print("FM_REPORT %s feet>=%.4f slide<=%.4f hand<=%.2f jump<=%.3f %s loop=%.4f ball-head>=%.3f at %.2f s  frame u %.3f-%.3f v %.3f-%.3f" % (
             who, rep["min_foot_z"], rep["max_planted_slide"], rep["peak_hand_speed"], rep["max_joint_jump"], rep["max_joint_jump_at"],
             rep["loop_gap"], rep["min_ball_to_head"], rep["min_ball_at"], *[rep["framing"][k] for k in ("min_u", "max_u", "min_v", "max_v")]))
-    if spec.get("report"):
+    if spec.get("report") and not stills:
         with open(spec["report"], "w", encoding="utf-8") as fh:
             json.dump(report, fh)
     if spec.get("bake_only"):
@@ -329,7 +369,12 @@ def main():
             bpy.ops.render.render(write_still=True)
     else:
         scene.render.filepath = os.path.join(spec["frames_dir"], "f_")
-        bpy.ops.render.render(animation=True)
+        if quality.get("blur_speed"):
+            blurred = fast_frames(baked, n, fps, float(quality["blur_speed"]))
+            print("FM_BLUR %d of %d frames" % (len(blurred), n))
+            render_range(scene, 1, n, blurred)
+        else:
+            bpy.ops.render.render(animation=True)
     cnt = len(only) if only else n
     print("FM_RENDERED %d frames in %.1fs (%.2f s/frame)" % (cnt, time.time() - t0, (time.time() - t0) / max(cnt, 1)))
 

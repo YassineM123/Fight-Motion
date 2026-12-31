@@ -17,9 +17,9 @@ from common import smooth01, smax, unit
 LIMB = {
     "upperarm": [
         # deltoid: anterior, middle, posterior head
-        ([(-0.10, 20), (0.10, 28), (0.30, 48), (0.47, 74)], (20, 27, 22, 8), (3, 9.0, 8, 1.5)),
-        ([(-0.10, 88), (0.10, 88), (0.30, 86), (0.49, 84)], (22, 29, 22, 8), (3, 10.0, 8.5, 1.5)),
-        ([(-0.08, 160), (0.10, 146), (0.30, 122), (0.47, 96)], (20, 27, 21, 8), (3, 8.5, 7, 1.5)),
+        ([(-0.10, 20), (0.10, 28), (0.30, 48), (0.47, 74)], (24, 34, 27, 8), (7, 20, 14, 1.5)),
+        ([(-0.10, 88), (0.10, 88), (0.30, 86), (0.49, 84)], (24, 32, 24, 8), (7, 13.0, 10, 1.5)),
+        ([(-0.08, 160), (0.10, 146), (0.30, 122), (0.47, 96)], (24, 34, 27, 8), (7, 20, 14, 1.5)),
         # biceps (two heads read as one long belly), brachialis
         ([(0.24, 4), (0.42, 4), (0.62, 0), (0.80, -4), (0.97, -8)], (13, 23, 28, 22, 8), (1, 8, 13, 8, 1)),
         ([(0.52, 58), (0.70, 58), (0.92, 48)], (9, 14, 8), (1, 5.5, 1)),
@@ -61,6 +61,8 @@ LIMB = {
         ([(0.66, 180), (0.84, 180), (0.99, 180)], (8, 8, 11), (1.5, 3.5, 2)),                                      # Achilles tendon
     ],
 }
+# relief relative to the tables, tuned against the reference sheet (the girths are solved afterwards)
+GAIN = {"upperarm": 1.30, "lowerarm": 1.15, "thigh": 1.85, "calf": 1.25, "front": 1.75, "back": 1.50}
 # grooves cut after the union: bone: (points, half width mm, depth mm)
 LIMB_CUTS = {
     "upperarm": [([(0.36, 62), (0.62, 64), (0.90, 66)], 6, 2.5), ([(0.36, -58), (0.62, -62), (0.92, -66)], 7, 3.0)],
@@ -70,9 +72,9 @@ LIMB_CUTS = {
 }
 # trunk: (side, points (x, z), half widths mm, heights mm)
 TRUNK = [
-    ("front", [(0.182, 1.425), (0.140, 1.440), (0.085, 1.452), (0.026, 1.460)], (24, 44, 46, 22), (3, 8, 9, 3)),       # pectoralis: three fibre groups
-    ("front", [(0.186, 1.405), (0.142, 1.405), (0.086, 1.405), (0.024, 1.408)], (24, 50, 52, 24), (3, 11, 12, 4)),
-    ("front", [(0.184, 1.390), (0.146, 1.374), (0.092, 1.362), (0.028, 1.366)], (22, 38, 40, 20), (3, 11, 12, 4)),
+    ("front", [(0.182, 1.432), (0.140, 1.450), (0.085, 1.464), (0.026, 1.472)], (24, 42, 44, 22), (3, 8, 9, 3)),       # pectoralis: three fibre groups
+    ("front", [(0.186, 1.412), (0.142, 1.420), (0.086, 1.420), (0.024, 1.424)], (24, 48, 50, 24), (3, 11, 12, 4)),
+    ("front", [(0.184, 1.400), (0.146, 1.391), (0.092, 1.383), (0.028, 1.388)], (22, 34, 36, 20), (3, 9, 9.5, 3.5)),
     ("front", [(0.014, 1.302), (0.040, 1.304), (0.066, 1.300)], (18, 26, 18), (3, 6, 3)),                               # rectus abdominis: rows
     ("front", [(0.014, 1.249), (0.040, 1.250), (0.067, 1.248)], (17, 24, 17), (3, 6.5, 3)),
     ("front", [(0.014, 1.197), (0.040, 1.197), (0.066, 1.196)], (17, 24, 17), (3, 6.5, 3)),
@@ -82,6 +84,7 @@ TRUNK = [
     ("front", [(0.166, 1.303), (0.140, 1.290), (0.114, 1.268)], (9, 11, 7), (2, 5, 1)),
     ("front", [(0.160, 1.272), (0.138, 1.258), (0.114, 1.236)], (8, 10, 7), (1, 4, 1)),
     ("front", [(0.020, 1.497), (0.075, 1.507), (0.130, 1.517), (0.185, 1.512)], (8, 8, 8, 9), (2, 4, 4, 2)),           # clavicle
+    ("front", [(0.054, 1.640), (0.042, 1.602), (0.027, 1.566), (0.014, 1.535)], (9, 11, 10, 7), (1.5, 3.2, 3.2, 2)),            # sternocleidomastoid
     ("back", [(0.178, 1.395), (0.158, 1.330), (0.120, 1.240), (0.060, 1.150), (0.022, 1.095)], (24, 44, 46, 30, 10), (3, 10, 10, 6, 1)),   # latissimus
     ("back", [(0.018, 1.585), (0.060, 1.562), (0.110, 1.538), (0.165, 1.518)], (22, 32, 30, 18), (4, 9, 9, 3)),         # trapezius: upper, middle, lower
     ("back", [(0.022, 1.505), (0.070, 1.500), (0.130, 1.498)], (24, 32, 16), (5, 7, 2)),
@@ -91,8 +94,8 @@ TRUNK = [
     ("back", [(0.036, 1.250), (0.036, 1.170), (0.034, 1.090), (0.030, 1.035)], (14, 21, 22, 13), (2, 8, 8.5, 3)),       # erector spinae
 ]
 TRUNK_CUTS = [
-    ("front", [(0.0, 1.455), (0.0, 1.40), (0.0, 1.345)], 7, 5.0), ("front", [(0.0, 1.32), (0.0, 1.20), (0.0, 1.10)], 5, 3.0),
-    ("back", [(0.0, 1.50), (0.0, 1.30), (0.0, 1.06)], 9, 5.0),
+    ("front", [(0.0, 1.465), (0.0, 1.41), (0.0, 1.362)], 12, 3.6), ("front", [(0.0, 1.32), (0.0, 1.20), (0.0, 1.10)], 10, 2.0),
+    ("back", [(0.0, 1.50), (0.0, 1.30), (0.0, 1.06)], 15, 3.8),
 ]
 
 
@@ -135,12 +138,12 @@ class Anatomy:
                 for pts, w, h in specs:
                     self._add([place(t, a) for t, a in pts], w, h, bone + "_" + side)
                 for pts, w, d in LIMB_CUTS.get(bone, []):
-                    self.cuts.append((spline([place(t, a) for t, a in pts]), w * 1e-3, d * 1e-3, bone + "_" + side))
+                    self.cuts.append((spline([place(t, a) for t, a in pts]), w * 1e-3, GAIN[bone] * d * 1e-3, bone + "_" + side))
         for where, pts, w, h in TRUNK:
             for sx in (1.0, -1.0):
                 self._add([self._trunk(cast, where, sx * x, z) for x, z in pts], w, h, where)
         for where, pts, w, d in TRUNK_CUTS:
-            self.cuts.append((spline([self._trunk(cast, where, x, z) for x, z in pts]), w * 1e-3, d * 1e-3, where))
+            self.cuts.append((spline([self._trunk(cast, where, x, z) for x, z in pts]), w * 1e-3, GAIN[where] * d * 1e-3, where))
 
     @staticmethod
     def _trunk(cast, where, x, z):
@@ -170,9 +173,9 @@ class Anatomy:
 
     def _add(self, P, w, h, tag):
         k = np.linspace(0, 1, len(w)); u = np.linspace(0, 1, 22)
-        self.strokes.append((spline(P), np.interp(u, k, w) * 1e-3, np.interp(u, k, h) * 1e-3, tag))
+        self.strokes.append((spline(P), np.interp(u, k, w) * 1e-3, np.interp(u, k, h) * 1e-3 * GAIN[tag.split("_")[0]], tag))
 
-    def height(self, X, N, region, amount=1.0, k=0.0050):
+    def height(self, X, N, region, amount=1.0, k=0.0045):
         """Displacement (m) along the normal. region(tag) -> per point weight 0..1 of that body part."""
         disp = np.zeros(len(X))
         for C, w, h, tag in self.strokes:

@@ -201,6 +201,17 @@ class CombatRig(fm_rig.Rig):
             n = "thumb_0%d_%s" % (j + 1, s)
             Dw[n] = Dw[hand] @ Quaternion().slerp(si["thumb_q"][j], fist).to_matrix()
             Hd[n] = self._child_head(n, Dw, Hd)
+        if self.floor:                    # the thumb of a posted hand lies on the floor, not under it
+            n1, n3 = "thumb_01_" + s, "thumb_03_" + s
+            tip = Hd[n3] + (Hd[n3] - Hd["thumb_02_" + s]) * 0.9
+            d = tip - Hd[n1]; ln, need = d.length, 0.013 - tip.z
+            if need > 0:
+                now = math.asin(max(-1, min(1, d.z / ln))); to = math.asin(max(-1, min(1, (d.z + need) / ln)))
+                R = Matrix.Rotation(min(math.radians(45), to - now), 3, d.cross(Z).normalized())
+                for j in range(3):
+                    n = "thumb_0%d_%s" % (j + 1, s)
+                    Dw[n] = R @ Dw[n]
+                    Hd[n] = self._child_head(n, Dw, Hd)
 
     def hip(self, s, Dw, Hd):
         return Hd["pelvis"] + Dw["pelvis"] @ (self.H0["thigh_" + s] - self.H0["pelvis"])
@@ -244,8 +255,10 @@ class CombatRig(fm_rig.Rig):
         si = self.side[s]
         hip = self.hip(s, Dw, Hd)
         K, A = self.limb(hip, ankle, si["T1"], si["T2"], hint, 150.0)
-        if self.floor and K.z < 0.066:
-            K = self.knee_on_floor(hip, A, K, si["sign"], Dw["pelvis"])
+        if self.floor:
+            rad = 0.066 + 0.030 * (1.0 - min(1.0, abs(K.z - hip.z) / si["T1"] / 0.5))     # a flat thigh rests on its muscles
+            if K.z < rad:
+                K = self.knee_on_floor(hip, A, K, si["sign"], Dw["pelvis"], rad)
         u, w_ = (K - hip).normalized(), (A - K).normalized()
         h = u.cross(w_); h.normalize()
         th, ca = "thigh_" + s, "calf_" + s
@@ -632,7 +645,7 @@ class Motion:
                     up = max(up, 0.105 - ctx["head_o"].z, (0.150 * face - min(Hd["thigh_l"].z, Hd["thigh_r"].z)) if face > 0.5 else 0.0)
                     dp[f, 2] = max(dp[f, 2], up * 0.9) if up > 0.002 else dp[f, 2]
                     for s in SIDES:
-                        low = max(0.055 - Hd["lowerarm_" + s].z, 0.05 - Hd["hand_" + s].z, 0.045 - kn[s].z, 0.02 - (Hd["hand_" + s] + info["k_" + s] * (0.185 - 0.095 * min(1.0, self.ch["arm_" + s][f, 16]))).z)
+                        low = max(0.055 - Hd["lowerarm_" + s].z, 0.062 - Hd["hand_" + s].z, 0.045 - kn[s].z, 0.02 - (Hd["hand_" + s] + info["k_" + s] * (0.185 - 0.095 * min(1.0, self.ch["arm_" + s][f, 16]))).z)
                         if low > 0:
                             hn[s][f, 2] += low
                 d = kn["l"] - kn["r"]

@@ -110,7 +110,7 @@ def clean_mesh(ob, bones):
     for m in list(ob.modifiers):
         if m.type != 'ARMATURE':
             ob.modifiers.remove(m)
-    g = ob.vertex_groups.get("fm_hidden")
+    g = ob.vertex_groups.get("fm_hidden") if ob.name == "FM_Body" else None      # the kit carries the group too, but only skin is masked
     if g:
         bm = bmesh.new(); bm.from_mesh(ob.data)
         dl = bm.verts.layers.deform.active
@@ -150,8 +150,20 @@ def main():
             if o.name.startswith("FM_Print_"):
                 m["fm_print"] = 1
         clean_mesh(o, set(bones))
+        o.data.name = o.name
+        if o.data.shape_keys:
+            o.data.shape_keys.name = o.name
     for m in {m for o in meshes for m in o.data.materials}:
         simple_material(m)
+    tex = os.path.join(os.path.dirname(out), "textures")
+    os.makedirs(tex, exist_ok=True)
+    for im in {bpy.data.images[m["fm_export_texture"]] for o in meshes for m in o.data.materials}:
+        p = os.path.join(tex, os.path.splitext(im.name)[0] + ".png")          # FBX only carries images that exist as files
+        if fmt == "fbx":
+            im.file_format = 'PNG'; im.save(filepath=p)
+            if im.packed_file:
+                im.unpack(method='REMOVE')
+            im.source = 'FILE'; im.filepath = p; im.reload()
     keep = {arm, *meshes}
     for o in list(bpy.data.objects):
         if o not in keep:

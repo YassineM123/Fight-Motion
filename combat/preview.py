@@ -110,7 +110,7 @@ def main():
     acts = sorted(acts, key=lambda a: a.name)[k::n]
     sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 92
     if "--sheet" in argv:
-        out, cnt, w = arg("--sheet"), int(arg("--n", 6)), int(arg("--w", 900))
+        out, cnt, w = os.path.abspath(arg("--sheet")), int(arg("--n", 6)), int(arg("--w", 900))
         os.makedirs(out, exist_ok=True)
         inst = setup(w, int(w * 0.285))
         for a in acts:
@@ -131,7 +131,7 @@ def main():
             os.remove(os.path.join(out, "_t.jpg"))
         print("FM_SHEETS", len(acts))
         return
-    out, ff = arg("--video"), arg("--ffmpeg")
+    out, ff = os.path.abspath(arg("--video")), arg("--ffmpeg")
     os.makedirs(out, exist_ok=True)
     W, H = 1600, 480
     inst = setup(W, H)

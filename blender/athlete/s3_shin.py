@@ -205,14 +205,14 @@ def instep():
         a = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P[j], axis=0), axis=1))])
         sm[j, :, 0] = a - a[nb // 2]; sm[j, :, 1] = y1 - (y0 + (y1 - y0) * j / (nr - 1))
     W = SK.weights_at(P.reshape(-1, 3)).reshape(nr, nb, -1)
-    slab("arch", P, N, np.full((nr, nb), 0.0008), np.full((nr, nb), 0.0026), sm, W)
+    slab("arch", P, N, np.full((nr, nb), 0.0017), np.full((nr, nb), 0.0024), sm, W)
     v = PARTS[-1]["V"]; v[:, 2] = np.maximum(v[:, 2], 0.0004)
 
 
 def straps():
     """Neoprene back with an oval opening between the two elastic straps."""
     (u0, u1), (l0, l1) = STRAPS
-    ms = np.concatenate([np.linspace(u0 - 0.022, u0 - 0.0012, 4), [u0 + 0.0012], np.linspace(u0 + 0.012, u1 - 0.012, 4), [u1 - 0.0012, u1 + 0.0012],
+    ms = np.concatenate([np.linspace(u0 - 0.007, u0 - 0.0012, 4), [u0 + 0.0012], np.linspace(u0 + 0.012, u1 - 0.012, 4), [u1 - 0.0012, u1 + 0.0012],
                          np.linspace(u1 + 0.008, l0 - 0.008, 13), [l0 - 0.0012, l0 + 0.0012], np.linspace(l0 + 0.010, l1 - 0.010, 3), [l1 - 0.0012, l1 + 0.003]])
     nb = 33
     R = len(ms); a0 = np.radians(SHIN["edge_deg"] - 9)
@@ -228,7 +228,7 @@ def straps():
     mc, mh = 0.5 * (ms[j0] + ms[j1]), 0.5 * (ms[j1] - ms[j0])
     for j in range(j0, j1 + 1):
         t = (ms[j] - mc) / mh
-        half = np.radians(20) + np.radians(33) * np.sqrt(max(0.0, 1 - abs(t) ** 2.6))
+        half = np.radians(22) + np.radians(38) * np.sqrt(max(0.0, 1 - abs(t) ** 2.6))
         lo, hi = np.pi - half, np.pi + half
         for i in range(nb):
             if i <= i0:
@@ -247,7 +247,7 @@ def straps():
     if ((P - (KNEE + AX * 0.28)) * N).sum() < 0:
         N = -N
     on = np.maximum(smooth01(-0.0012, 0.0012, M - u0) * smooth01(0.0012, -0.0012, M - u1), smooth01(-0.0012, 0.0012, M - l0) * smooth01(0.0012, -0.0012, M - l1))
-    slab("straps", P, N, np.full((R, nb), 0.0010), 0.0018 + 0.0024 * on, sm, rigid((R, nb), calf_l=1.0), hole)
+    slab("straps", P, N, np.full((R, nb), 0.0010), 0.0018 + 0.0024 * on, sm, SK.weights_at(P.reshape(-1, 3)).reshape(R, nb, -1), hole)
 
 
 shin_shell(); instep(); straps()

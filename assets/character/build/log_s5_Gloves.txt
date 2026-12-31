@@ -1,0 +1,4 @@
+FM_PAINT Gloves texels 7390891 coverage 0.44 0.14 mm/texel 5.9s
+FM_DECAL_HITS 14
+FM_PAINTED Gloves 16.0s
+FM_TEX_DONE Gloves 27.9s

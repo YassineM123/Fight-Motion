@@ -17,3 +17,9 @@ projects/*/frames_*/
 # Logs
 *.log
 projects/*/logs/
+
+# Episode builds and the voice model
+episodes/*/build/
+assets/voice/*.onnx
+assets/voice/*.bin
+.venv-tts/

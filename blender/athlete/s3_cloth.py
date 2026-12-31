@@ -7,7 +7,8 @@ from garment import *  # noqa
 
 SK = Skin()
 H, T = SK.H, SK.T
-SLEEVE_T = 0.55                       # sleeve length along the upper arm (hem at mid-biceps on the sheet)
+from kit_shapes import SLEEVE_T  # noqa
+#                      # sleeve length along the upper arm (hem at mid-biceps on the sheet)
 NECK_FRONT = 1.545                    # front of the crew neck
 Z_TOP, Z_BAND, Z_HEM = 1.108, 1.046, 0.705      # shorts: top of the waistband, its lower edge, leg hem
 
@@ -227,10 +228,10 @@ def shorts():
                 PC[vi] = (arc[i] - arc[SLIT], V[vi][2], sg if 0 < i < M - 1 else 0.0)
     for (dup, _, _) in lips:
         for a_, b_ in dup.items():
-            PC[b_] = PC[a_]
+            PC[b_] = PC[a_]; PC[b_, 0] = 0.0004; PC[a_, 0] = -0.0004      # the two edges of the slit belong to the back and the front
     # lips: all open borders are folded inside
     bm = bmesh.new()
-    play = bm.verts.layers.float_vector.new("p0")
+    play = bm.verts.layers.float_vector.new("p0"); liplay = bm.faces.layers.int.new("lip")
     bv = [bm.verts.new(v) for v in V]
     for v_, c_ in zip(bv, PC):
         v_[play] = Vector(c_)
@@ -243,7 +244,7 @@ def shorts():
     for off_in, off_up in ((0.0022, 0.0004), (0.0026, 0.0130)):
         be = [e for e in bm.edges if e.is_boundary]
         base = {v: v.co.copy() for e in be for v in e.verts}
-        inner = {}
+        inner = {}; apex = set() if off_up < 0.005 else {v for v in base if nr0[v][2]}
         for v in base:                                          # direction into the cloth, away from the border
             fs = v.link_faces
             c = sum((f.calc_center_median() for f in fs), Vector()) / len(fs)
@@ -254,17 +255,23 @@ def shorts():
             ta = (bd[0].normalized() - bd[1].normalized()) if len(bd) == 2 else Vector()
             if ta.length > 1e-6:
                 ta.normalize(); d = d - ta * d.dot(ta)
+            if len(bd) == 2 and bd[0].normalized().dot(bd[1].normalized()) > 0.3:      # end of the slit: fold straight up, short
+                d = -(bd[0].normalized() + bd[1].normalized()); d = d - nr * d.dot(nr); apex.add(v)
             inner[v] = (nr.copy(), d.normalized() if d.length > 1e-9 else Vector((0, 0, 1)))
         if off_up > 0.005:
             inner = {v: (nr0[v][0], nr0[v][1]) for v in base}
+        old = set(bm.faces)
         ret = bmesh.ops.extrude_edge_only(bm, edges=be)
+        for f in bm.faces:
+            if f not in old:
+                f[liplay] = 1
         newv = [g for g in ret["geom"] if isinstance(g, bmesh.types.BMVert)]
         nr0 = {}
         for v in newv:
             src = min((e.other_vert(v) for e in v.link_edges if e.other_vert(v) in base), key=lambda o: (o.co - v.co).length)
             nr, d = inner[src]
-            v.co = base[src] - nr * off_in + d * off_up if off_up < 0.005 else base[src] - nr * 0.0004 + d * off_up
-            nr0[v] = (nr, d)
+            v.co = base[src] - nr * off_in + d * off_up if off_up < 0.005 else base[src] - nr * 0.0013 + d * off_up * (0.45 if src in apex else 1.0)
+            nr0[v] = (nr, d, src in apex)
         bm.normal_update()
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     me = bpy.data.meshes.new("FM_Shorts"); bm.to_mesh(me); bm.free()

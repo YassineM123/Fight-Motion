@@ -32,7 +32,7 @@ class Glove:
         d["cuff"] = np.abs(u - self.cuff_mid) - 0.5 * self.cuff_len
         d["palm_top"] = box(u, vv, 0.70 * K, 0.97 * K, -0.042, 0.043, 0.012)
         d["palm_heel"] = box(u, vv, 0.10 * K, 0.63 * K, -0.045, -0.014, 0.012)
-        d["hole"] = np.hypot((u - 0.42 * K) / 1.45, (vv - 0.008 - 0.20 * (u - 0.42 * K))) - 0.0155
+        d["hole"] = np.hypot((u - 0.41 * K) / 1.42, (vv - 0.0070 - 0.24 * (u - 0.41 * K))) - 0.0182
         return d
 
     cuff_len, cuff_mid = 0.062, -0.040
@@ -44,17 +44,21 @@ class Glove:
         back, palm = smooth01(-0.05, 0.42, s), smooth01(0.05, -0.45, s)
         fin = finger_t >= 0
         t = np.full(len(u), 0.0026)
+        t = np.where((~finger if False else (finger_t < 0)) & (~thumb) & (u > 0.02), 0.0026 + 0.0026 * smooth01(0.30, 0.05, np.abs(s)), t)       # fuller edge of the hand
         hand = (~fin) & (~thumb) & (u > -0.006)
-        t = np.where(hand, t + 0.0125 * on(P["back"]) * back + 0.0062 * np.maximum(on(P["low1"], .003), on(P["low2"], .003)) * back, t)
+        t = np.where(hand, t + 0.0168 * on(P["back"]) * back + 0.0076 * np.maximum(on(P["low1"], .003), on(P["low2"], .003)) * back, t)
         t = np.where(hand, t + (0.0040 * on(P["palm_top"]) + 0.0036 * on(P["palm_heel"])) * palm, t)
         # one pad over the first joint of each finger
         fp = smooth01(0.06, 0.20, finger_t) * smooth01(0.97, 0.84, finger_t)
-        t = np.where(fin, 0.0021 + 0.0066 * fp * smooth01(-0.10, 0.60, finger_dorsal), t)
+        t = np.where(fin, 0.0021 + 0.0084 * fp * smooth01(-0.10, 0.60, finger_dorsal), t)
         t = np.where(thumb, 0.0028 + 0.0022 * smooth01(0.0, 0.6, s), t)
         cuff = on(P["cuff"], 0.003)
-        t = np.where(u < 0.012, np.maximum(t, 0.0030 + 0.0036 * cuff), t)
+        t = np.where(u < 0.012, np.maximum(t, 0.0034 + 0.0092 * cuff), t)
         t = np.where(hand, t * (1 - on(P["hole"], 0.0020) * palm) + 0.0003 * on(P["hole"], 0.0020) * palm, t)
         return t
+
+
+SLEEVE_T = 0.450                      # sleeve length along the upper arm, read from the sheet
 
 
 # ------------------------------------------------------------------ shin guards

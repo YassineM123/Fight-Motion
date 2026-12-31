@@ -25,22 +25,22 @@ T = {b.name: np.array(b.tail_local) for b in arm.data.bones}
 # --------------------------------------------------------------------------- head
 # rings from the neck upwards, measured on the reference sheet (front, back and side silhouettes, metres at 1.85 m):
 # front (y, z) | side (half width, y, z) | back (y, z) | squareness of the section
-RINGS = [
-    ((-.0900, 1.5900), (.0642, -.036, 1.614), (.0215, 1.640), 2.0),
-    ((-.0985, 1.6125), (.0650, -.038, 1.631), (.0200, 1.656), 2.05),
-    ((-.1240, 1.6210), (.0662, -.042, 1.647), (.0200, 1.672), 2.15),
-    ((-.1450, 1.6225), (.0676, -.046, 1.661), (.0215, 1.688), 2.25),
-    ((-.1545, 1.6315), (.0694, -.050, 1.674), (.0255, 1.702), 2.30),
-    ((-.1572, 1.6470), (.0722, -.054, 1.688), (.0305, 1.7155), 2.30),
-    ((-.1625, 1.6690), (.0760, -.057, 1.703), (.0358, 1.7300), 2.28),
-    ((-.1660, 1.6920), (.0800, -.059, 1.719), (.0397, 1.7455), 2.25),
-    ((-.1672, 1.7160), (.0832, -.061, 1.736), (.0412, 1.7620), 2.20),
-    ((-.1658, 1.7400), (.0852, -.062, 1.754), (.0400, 1.7785), 2.15),
-    ((-.1618, 1.7630), (.0855, -.062, 1.772), (.0355, 1.7945), 2.10),
-    ((-.1548, 1.7850), (.0833, -.061, 1.790), (.0265, 1.8095), 2.05),
-    ((-.1455, 1.8045), (.0790, -.060, 1.8060), (.0170, 1.8225), 2.0),
-    ((-.1310, 1.8220), (.0700, -.058, 1.8215), (.0045, 1.8345), 2.0),
-    ((-.1125, 1.8362), (.0560, -.056, 1.8350), (-.0100, 1.8425), 2.0),
+RINGS = [   # chin 2.4 cm behind the brow, jaw edge rising to the ears, underside tucked behind it (read from the close-ups)
+    ((-.0880, 1.6000), (.0640, -.035, 1.638), (.0245, 1.642), 2.0),
+    ((-.0935, 1.6260), (.0650, -.037, 1.672), (.0230, 1.660), 2.0),
+    ((-.1180, 1.6240), (.0660, -.041, 1.677), (.0222, 1.677), 1.92),
+    ((-.1365, 1.6205), (.0672, -.046, 1.680), (.0224, 1.691), 1.90),
+    ((-.1462, 1.6275), (.0690, -.050, 1.686), (.0250, 1.704), 1.94),
+    ((-.1527, 1.6455), (.0732, -.054, 1.696), (.0300, 1.7165), 2.00),
+    ((-.1585, 1.6685), (.0765, -.057, 1.709), (.0355, 1.7305), 2.04),
+    ((-.1632, 1.6920), (.0792, -.059, 1.723), (.0395, 1.7455), 2.08),
+    ((-.1664, 1.7160), (.0814, -.061, 1.738), (.0412, 1.7620), 2.10),
+    ((-.1670, 1.7400), (.0826, -.062, 1.755), (.0402, 1.7785), 2.10),
+    ((-.1650, 1.7630), (.0824, -.062, 1.772), (.0360, 1.7945), 2.08),
+    ((-.1602, 1.7850), (.0796, -.061, 1.789), (.0272, 1.8095), 2.05),
+    ((-.1505, 1.8045), (.0740, -.060, 1.8050), (.0170, 1.8225), 2.0),
+    ((-.1375, 1.8230), (.0675, -.058, 1.8218), (.0060, 1.8350), 2.0),
+    ((-.1190, 1.8380), (.0563, -.057, 1.8365), (-.0070, 1.8435), 2.0),
 ]
 
 
@@ -226,7 +226,7 @@ def regions(ob):
 
 
 # Limb girths (cm): (bone, zone along the bone, target). Biceps is the brief's number, the others are read from the sheet.
-GIRTH = [("upperarm", (0.42, 0.80), SPEC["biceps"]), ("lowerarm", (0.12, 0.45), 35.0), ("thigh", (0.28, 0.55), 60.5), ("calf", (0.14, 0.42), 43.5)]
+GIRTH = [("upperarm", (0.42, 0.80), SPEC["biceps"]), ("lowerarm", (0.12, 0.45), 36.5), ("thigh", (0.28, 0.55), 60.5), ("calf", (0.14, 0.42), 43.5)]
 
 
 def limb_slice(co, ed, bone, t, rad):
@@ -296,6 +296,15 @@ def main():
         co = co + (neighbours_mean(co, ed, deg) - co) * -0.52 * m          # Taubin step: removes detail without shrinking
     for _ in range(6):
         co = co + (neighbours_mean(co, ed, deg) - co) * 0.5 * m
+    # trapezius: the slope from the neck to the shoulder sits higher than on the base body
+    side = np.maximum(smooth01(0.025, 0.070, np.abs(co[:, 0])), smooth01(-0.060, 0.000, co[:, 1]))
+    co[:, 2] += 0.025 * smooth01(1.455, 1.548, co[:, 2]) * (1 - smooth01(1.585, 1.640, co[:, 2])) * side * (1 - smooth01(0.19, 0.25, np.abs(co[:, 0])))
+    # read from the side views of the sheet: round, deep deltoids and a full upper back
+    a_, b_ = H["upperarm_l"], T["upperarm_l"]; ax_, L_ = unit(b_ - a_), np.linalg.norm(b_ - a_); X = co * np.where(co[:, :1] < 0, [-1.0, 1, 1], [1.0, 1, 1])
+    t_ = (X - a_) @ ax_ / L_
+    g_ = smooth01(-0.30, 0.02, t_) * (1 - smooth01(0.20, 0.46, t_)) * smooth01(a_[0] - 0.055, a_[0] + 0.012, X[:, 0])
+    co[:, 1] += 0.30 * g_ * (co[:, 1] - a_[1])
+    co[:, 1] += 0.026 * np.exp(-((co[:, 2] - 1.49) / 0.07) ** 2) * smooth01(-0.02, 0.045, co[:, 1]) * (1 - smooth01(0.13, 0.215, np.abs(co[:, 0])))
     co = 0.5 * (co + mirror_of(co))                                       # exact symmetry
     cage.vertices.foreach_set("co", co.ravel()); cage.update()
 
@@ -328,7 +337,17 @@ def main():
     for s, ob in ((lo, body), (hi, high)):
         c = s.shape(corr, tk)
         ob.data.vertices.foreach_set("co", c.ravel()); ob.data.update()
-    mm = measure(lo.shape(corr, tk), lo.ed)
+    # the gloves of the sheet are broad: the hand widens from the wrist on, joints included
+    for ob in (body, high):
+        c = arrays(ob.data)[0]; ob.data.vertices.foreach_set("co", widen_hands(c).ravel()); ob.data.update()
+    bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode='EDIT')
+    for eb in arm.data.edit_bones:
+        if eb.name.split("_")[0] in ("thumb", "index", "middle", "ring", "pinky"):
+            q = widen_hands(np.array([eb.head[:], eb.tail[:]])); eb.use_connect = False; eb.head, eb.tail = Vector(q[0]), Vector(q[1])
+    bpy.ops.object.mode_set(mode='OBJECT')
+    for b in arm.data.bones:
+        H[b.name], T[b.name] = np.array(b.head_local), np.array(b.tail_local)
+    mm = measure(arrays(body.data)[0], lo.ed)
     print("FM_MEASURE", json.dumps(mm))
     json.dump({"spec": SPEC, "measured": mm}, open(os.path.join(WORK, "measure.json"), "w"), indent=1)
     for ob in (body, high):
@@ -338,6 +357,18 @@ def main():
     hm = high.data; bpy.data.objects.remove(high); bpy.data.meshes.remove(hm)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK, "s2_low.blend"), copy=True)
     print("FM_S2_SAVED", len(body.data.vertices))
+
+
+HAND0 = {k: H[k + "_l"].copy() for k in ("hand", "middle_01", "index_01", "pinky_01")}
+
+
+def widen_hands(co):
+    """Scales the hands across the palm (HAND_WIDE) and through it (1.10); the length stays, so the arm span does too."""
+    w = HAND0["hand"]; k = unit(HAND0["middle_01"] - w); a = HAND0["index_01"] - HAND0["pinky_01"]; a = unit(a - k * float(a @ k)); n = np.cross(k, a)
+    m = np.where(co[:, :1] < 0, [-1.0, 1, 1], [1.0, 1, 1]); X = co * m; r = X - w; u = r @ k
+    f = smooth01(-0.085, 0.015, u) * (np.linalg.norm(r, axis=1) < 0.26) * (X[:, 0] > 0.40)
+    X = X + ((HAND_WIDE - 1) * f * (r @ a))[:, None] * a + (0.10 * f * (r @ n))[:, None] * n
+    return X * m
 
 
 def mirror_of(co):

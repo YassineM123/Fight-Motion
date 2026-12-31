@@ -194,14 +194,14 @@ def logo_mark():
 
 
 LETTERS = {   # drawn on a 100-high grid as thick strokes with cut corners: (polygons, holes, advance)
-    "F": ([[(0, 0), (66, 0), (66, 22), (24, 22), (24, 40), (58, 40), (58, 61), (24, 61), (24, 100), (0, 100)]], [], 70),
-    "I": ([[(0, 0), (24, 0), (24, 100), (0, 100)]], [], 31),
-    "G": ([[(13, 0), (76, 0), (76, 22), (24, 22), (24, 78), (52, 78), (52, 62), (38, 62), (38, 42), (76, 42), (76, 87), (63, 100), (13, 100), (0, 87), (0, 13)]], [], 83),
-    "H": ([[(0, 0), (24, 0), (24, 38), (52, 38), (52, 0), (76, 0), (76, 100), (52, 100), (52, 61), (24, 61), (24, 100), (0, 100)]], [], 83),
-    "T": ([[(0, 0), (72, 0), (72, 22), (48, 22), (48, 100), (24, 100), (24, 22), (0, 22)]], [], 76),
-    "M": ([[(0, 0), (25, 0), (48, 40), (71, 0), (96, 0), (96, 100), (73, 100), (73, 42), (54, 74), (42, 74), (23, 42), (23, 100), (0, 100)]], [], 103),
-    "O": ([[(13, 0), (65, 0), (78, 13), (78, 87), (65, 100), (13, 100), (0, 87), (0, 13)]], [[(24, 22), (54, 22), (54, 78), (24, 78)]], 85),
-    "N": ([[(0, 0), (24, 0), (54, 55), (54, 0), (77, 0), (77, 100), (54, 100), (23, 43), (23, 100), (0, 100)]], [], 84),
+    "F": ([[(0, 0), (64, 0), (64, 17), (20, 17), (20, 42), (56, 42), (56, 59), (20, 59), (20, 100), (0, 100)]], [], 71),
+    "I": ([[(0, 0), (20, 0), (20, 100), (0, 100)]], [], 31),
+    "G": ([[(12, 0), (74, 0), (74, 17), (20, 17), (20, 83), (54, 83), (54, 62), (38, 62), (38, 46), (74, 46), (74, 88), (62, 100), (12, 100), (0, 88), (0, 12)]], [], 85),
+    "H": ([[(0, 0), (20, 0), (20, 41), (54, 41), (54, 0), (74, 0), (74, 100), (54, 100), (54, 58), (20, 58), (20, 100), (0, 100)]], [], 83),
+    "T": ([[(0, 0), (70, 0), (70, 17), (45, 17), (45, 100), (25, 100), (25, 17), (0, 17)]], [], 77),
+    "M": ([[(0, 0), (21, 0), (46, 38), (71, 0), (92, 0), (92, 100), (73, 100), (73, 34), (52, 66), (40, 66), (19, 34), (19, 100), (0, 100)]], [], 103),
+    "O": ([[(12, 0), (64, 0), (76, 12), (76, 88), (64, 100), (12, 100), (0, 88), (0, 12)]], [[(20, 17), (56, 17), (56, 83), (20, 83)]], 87),
+    "N": ([[(0, 0), (20, 0), (54, 62), (54, 0), (74, 0), (74, 100), (54, 100), (20, 38), (20, 100), (0, 100)]], [], 84),
 }
 
 
@@ -210,7 +210,7 @@ def wordmark(H_=360):
     k = H_ / 100.0; ss = 4; word = "FIGHTMOTION"
     W = int((sum(LETTERS[c][2] for c in word) + 30) * k)
     A = np.zeros((H_ * ss // 2, W * ss // 2), np.uint8); R_ = A.copy(); x = 0.0; kk = k * ss / 2
-    skew = 0.25
+    skew = 0.28
     for i, c in enumerate(word):
         for ps, col in ((LETTERS[c][0], 255), (LETTERS[c][1], 0)):
             for p in ps:
@@ -267,7 +267,7 @@ def _remap(q, u, v):
 
 
 # ---------------------------------------------------------------- brush strokes of the kit graphics
-def slash(U, V, pts, w, seed, tail=0.55, rough=1.0, side=0.0):
+def slash(U, V, pts, w, seed, tail=0.55, rough=1.0, side=0.0, torn=1.0):
     """Torn, tapered stroke through pts (m): coverage 0..1. side shifts the fullest point towards the start (-) or end (+)."""
     P = np.asarray(pts, float); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]); tot = L[-1]
     box = (U > P[:, 0].min() - 3 * w) & (U < P[:, 0].max() + 3 * w) & (V > P[:, 1].min() - 3 * w) & (V < P[:, 1].max() + 3 * w)
@@ -281,13 +281,26 @@ def slash(U, V, pts, w, seed, tail=0.55, rough=1.0, side=0.0):
         best[m] = q[m]; par[m] = (L[i] + t[m] * np.sqrt(l2)) / tot; sgn[m] = np.sign(ex * d[1] - ey * d[0])[m]
     prof = np.clip(par / (0.5 + side), 0, 1) ** tail * np.clip((1 - par) / (0.5 - side), 0, 1) ** tail
     al = par * tot
-    jag = vnoise(al, sgn * 0.5 + seed, 0.012, seed, 3) * 0.30 + vnoise(al, best * sgn * 5 + seed, 0.0035, seed + 1, 2) * 0.18
+    jag = vnoise(al, sgn * 0.5 + seed, 0.010, seed, 3) * 0.46 + vnoise(al, best * sgn * 5 + seed, 0.0030, seed + 1, 2) * 0.26
     d = best - 0.5 * w * prof * (1 + rough * jag)
     c = inside(d)
     streak = vnoise(al * 0.12 + seed, best * sgn, 0.0022, seed + 2, 2)            # dry-brush gaps along the stroke
-    c = c * (1 - rough * inside(-(streak - 0.62) * 0.004) * smooth01(0.35, 1.0, np.abs(par * 2 - 1)))
+    gap = 0.62 - 0.50 * torn * smooth01(0.0, 0.9, np.abs(par * 2 - 1)) - 0.12 * torn
+    c = c * (1 - inside(-(streak - gap) * 0.004) * (torn > 0.05))
+    brk = vnoise(al, best * sgn * 0.6 + seed, 0.0085, seed + 3, 2)                 # the stroke breaks up into chips
+    c = c * (1 - torn * inside(-(brk - 0.36) * 0.006))
     out[k] = c
     return out
+
+
+def polygon(U, V, P):
+    """Coverage of a filled polygon."""
+    P = np.asarray(P, float); d = np.full(len(U), 9.0); ins = np.zeros(len(U), bool)
+    for i in range(len(P)):
+        a, b = P[i], P[(i + 1) % len(P)]; e = b - a; t = np.clip(((U - a[0]) * e[0] + (V - a[1]) * e[1]) / float(e @ e), 0, 1)
+        d = np.minimum(d, np.hypot(U - a[0] - t * e[0], V - a[1] - t * e[1]))
+        ins ^= ((a[1] > V) != (b[1] > V)) & (U < (b[0] - a[0]) * (V - a[1]) / (b[1] - a[1] if b[1] != a[1] else 1e-12) + a[0])
+    return inside(np.where(ins, -d, d))
 
 
 def J_(name):
@@ -319,6 +332,32 @@ def curve(pts, n=40):
     return spline(np.asarray(pts, float), n)
 
 
+def muscles(x, z, ny):
+    """Relief of the trunk muscles (m), from the same strokes the body was sculpted with."""
+    from anatomy import TRUNK, TRUNK_CUTS, GAIN, spline
+    out = np.zeros(len(x)); ax_ = np.sqrt(x * x + 0.010 ** 2) - 0.0015                          # rounded mirror: no crease on the centre line
+    for side in ("front", "back"):
+        w8 = smooth01(0.15, -0.35, ny) if side == "front" else smooth01(-0.15, 0.35, ny); h = np.zeros(len(x)); u = np.linspace(0, 1, 16)
+        for where, pts, w, hh in TRUNK:
+            if where != side:
+                continue
+            C = spline(pts, 16); k_ = np.linspace(0, 1, len(w)); ww, hh = np.interp(u, k_, w) * 1e-3, np.interp(u, k_, hh) * 1e-3 * GAIN[side]
+            r = 1.6 * ww.max(); m = np.nonzero((w8 > 0) & (ax_ > C[:, 0].min() - r) & (ax_ < C[:, 0].max() + r) & (z > C[:, 1].min() - r) & (z < C[:, 1].max() + r))[0]
+            if len(m) == 0:
+                continue
+            best = np.full(len(m), 9.0); par = np.zeros(len(m))
+            for i in range(15):
+                a, d = C[i], C[i + 1] - C[i]; t = np.clip(((ax_[m] - a[0]) * d[0] + (z[m] - a[1]) * d[1]) / max(float(d @ d), 1e-12), 0, 1)
+                q = np.hypot(ax_[m] - a[0] - t * d[0], z[m] - a[1] - t * d[1]); b = q < best; best[b] = q[b]; par[b] = i + t[b]
+            q = best / np.interp(par, np.arange(16), ww); bell = np.interp(par, np.arange(16), hh) * np.where(q < 1, (1 - q * q) * (1 + 0.25 * q * q), -2.2 * (q - 1))
+            h[m] = smax(h[m], bell, 0.006)
+        for where, pts, w, dep in TRUNK_CUTS:
+            if where == side:
+                C = np.asarray(pts); h -= dep * 1e-3 * GAIN[side] * np.exp(-(x / (w * 1e-3)) ** 2) * smooth01(C[-1, 1] - 0.01, C[-1, 1] + 0.02, z) * smooth01(C[0, 1] + 0.01, C[0, 1] - 0.02, z)
+        out += h * w8
+    return out
+
+
 # ---------------------------------------------------------------- the five materials
 def paint_body():
     COL[:] = SKIN
@@ -331,23 +370,24 @@ def paint_shirt():
     knit = tile("knit", 0.0013)
     heather = vnoise(TX * TEXEL, TY * TEXEL, 0.0022, 11, 2)
     COL[:] = BLACK * 1.0 + (CHAR - BLACK) * (0.16 + 0.10 * heather + 0.12 * (knit - 0.5))[:, None]
-    ROU[:] = 0.74 + 0.05 * heather
+    ROU[:] = 0.60 + 0.05 * heather
     HGT[:] += 0.00007 * knit
+    HGT[:] += (0.55 * muscles(x, z, NL[:, 1]) * smooth01(0.215, 0.175, np.abs(x))).astype(f32)      # the compression fabric shows the body
     fr = NL[:, 1] < 0.05; trunk = np.abs(x) < 0.200
     arm = {}
     for s, sx in (("l", 1.0), ("r", -1.0)):
         a, e = J_("upperarm_" + s); ax = unit(e - a); L = np.linalg.norm(e - a); r = X - a.astype(f32); t = r @ ax.astype(f32)
-        arm[s] = (t / L, t)
+        arm[s] = (np.where(trunk, -1.0, t / L), np.where(trunk, -1.0, t))
     # raglan seams, front and back: neckline -> armpit
     for back in (False, True):
         m = fr != back
         for sx in (1.0, -1.0):
-            C = curve([(sx * 0.072, 1.590), (sx * 0.112, 1.548), (sx * 0.150, 1.492), (sx * 0.176, 1.430), (sx * 0.190, 1.385)] if not back else
-                      [(sx * 0.070, 1.602), (sx * 0.112, 1.560), (sx * 0.152, 1.500), (sx * 0.176, 1.435), (sx * 0.190, 1.385)])
+            C = curve([(sx * 0.080, 1.606), (sx * 0.114, 1.562), (sx * 0.150, 1.492), (sx * 0.176, 1.430), (sx * 0.190, 1.385)] if not back else
+                      [(sx * 0.076, 1.622), (sx * 0.114, 1.576), (sx * 0.152, 1.500), (sx * 0.176, 1.435), (sx * 0.190, 1.385)])
             d, al = seg_dist(x, z, C); d = np.where(m, d, 9.0)
             groove(d, 0.0011, 0.00055); ridge(np.abs(d) - 0.0032, 0.0016, 0.00022)
             stitches(np.abs(d) - 0.0036, al, 0.0030, 0.0007)
-            put(line(d, 0.0011) * smooth01(0.02, 0.06, al) * 0.75, RED * 0.75)
+            put(line(d, 0.0011) * smooth01(0.02, 0.06, al) * 0.10, RED * 0.75)
     # side seams with a thin red line, sleeve and hem stitching, collar band
     for sx in (1.0, -1.0):
         for yy, col in ((-0.050, True), (0.052, True)):
@@ -357,35 +397,33 @@ def paint_shirt():
             brk = smooth01(-0.25, 0.05, vnoise(z, np.full(n, sx + yy), 0.05, 21))
             put(line(lat, 0.0016) * brk, RED)
     for s in "lr":
-        t = arm[s][1]; L = 0.55 * np.linalg.norm(J["T_upperarm_" + s] - J["H_upperarm_" + s])
+        t = arm[s][1]; L = KS.SLEEVE_T * np.linalg.norm(J["T_upperarm_" + s] - J["H_upperarm_" + s])
         for off in (0.0165, 0.0190):
             d = np.where(arm[s][0] > 0.2, t - (L - off), 9.0); stitches(d, y + z, 0.0030, 0.0007)
         groove(np.where(arm[s][0] > 0.2, t - (L - 0.0178), 9.0), 0.0022, 0.00020)
     # collar: distance to the neckline, modelled as a tilted plane
-    zc = 1.546 + (1.599 - 1.546) * smooth01(-0.092, 0.030, y)
+    zc = 1.546 + (1.621 - 1.546) * smooth01(-0.092, 0.020, y)
     dc = np.where(np.abs(x) < 0.10, zc - z, 9.0)
     rad = np.hypot(x, y + 0.033) - 0.064
     dcol = np.where((np.abs(x) < 0.105) & (z > 1.50), np.maximum(dc * 0.86, 0) + 0.0 * rad, 9.0)
     groove(dcol - 0.0170, 0.0011, 0.0005); stitches(dcol - 0.0200, np.arctan2(x, -y) * 0.07, 0.0030, 0.0007)
     # ---- graphics, read from the sheet (x to the athlete's left, z up)
     F = np.where(fr & trunk, 1.0, 0.0); B = np.where(~fr & trunk, 1.0, 0.0)
-    front = [([(-0.045, 1.170), (0.030, 1.224), (0.086, 1.262), (0.158, 1.318)], 0.0085, 1), ([(0.020, 1.216), (0.080, 1.252), (0.120, 1.283)], 0.0050, 2),
-             ([(0.082, 1.232), (0.112, 1.258), (0.142, 1.290)], 0.0155, 3), ([(0.112, 1.262), (0.150, 1.298), (0.166, 1.330)], 0.0095, 4),
-             ([(0.052, 1.112), (0.094, 1.146), (0.134, 1.200)], 0.0140, 5), ([(0.074, 1.118), (0.116, 1.158), (0.146, 1.212)], 0.0110, 6),
-             ([(0.070, 1.160), (0.108, 1.196), (0.140, 1.240)], 0.0060, 7), ([(0.098, 1.112), (0.128, 1.142), (0.146, 1.176)], 0.0080, 8),
-             ([(-0.163, 1.330), (-0.140, 1.262), (-0.112, 1.205)], 0.0060, 9), ([(-0.150, 1.262), (-0.132, 1.212), (-0.116, 1.172)], 0.0045, 10),
-             ([(-0.150, 1.200), (-0.126, 1.150), (-0.104, 1.112)], 0.0070, 11), ([(-0.153, 1.176), (-0.140, 1.138), (-0.126, 1.110)], 0.0140, 12),
-             ([(-0.158, 1.290), (-0.146, 1.235), (-0.138, 1.190)], 0.0035, 13),
-             ([(0.118, 1.500), (0.155, 1.522), (0.195, 1.536)], 0.0055, 14), ([(0.128, 1.513), (0.150, 1.524)], 0.0032, 15)]
-    back = [([(-0.012 * -1, 1.226), (-0.060, 1.262), (-0.120, 1.297), (-0.168, 1.334)], 0.0070, 31), ([(-0.055, 1.235), (-0.100, 1.262), (-0.158, 1.312)], 0.0150, 32),
-            ([(-0.020, 1.180), (-0.075, 1.205), (-0.125, 1.262)], 0.0060, 33), ([(-0.030, 1.118), (-0.085, 1.146), (-0.134, 1.214)], 0.0135, 34),
-            ([(-0.066, 1.116), (-0.108, 1.150), (-0.142, 1.206)], 0.0110, 35), ([(-0.095, 1.158), (-0.126, 1.196), (-0.150, 1.244)], 0.0060, 36),
-            ([(0.166, 1.336), (0.142, 1.270), (0.112, 1.222)], 0.0055, 37), ([(0.152, 1.262), (0.140, 1.200), (0.128, 1.140)], 0.0060, 38),
-            ([(0.128, 1.166), (0.100, 1.136), (0.074, 1.114)], 0.0075, 39), ([(-0.118, 1.545), (-0.155, 1.528), (-0.180, 1.512)], 0.0050, 40),
-            ([(-0.122, 1.528), (-0.150, 1.514)], 0.0035, 41)]
+    front = [([(-0.016, 1.200), (0.052, 1.250), (0.112, 1.300), (0.170, 1.354)], 0.0052, 1), ([(0.026, 1.226), (0.078, 1.262), (0.106, 1.288)], 0.0034, 2),
+             ([(0.082, 1.254), (0.110, 1.278), (0.140, 1.316)], 0.0125, 3), ([(0.120, 1.268), (0.146, 1.296), (0.168, 1.334)], 0.0060, 4),
+             ([(0.068, 1.114), (0.104, 1.160), (0.146, 1.224)], 0.0150, 5), ([(0.096, 1.112), (0.126, 1.150), (0.150, 1.194)], 0.0085, 6),
+             ([(0.066, 1.166), (0.106, 1.204), (0.150, 1.256)], 0.0036, 7),
+             ([(-0.176, 1.378), (-0.156, 1.316), (-0.136, 1.250), (-0.120, 1.206)], 0.0040, 9), ([(-0.154, 1.328), (-0.142, 1.286), (-0.128, 1.248)], 0.0060, 10),
+             ([(-0.150, 1.240), (-0.128, 1.180), (-0.100, 1.112)], 0.0085, 11), ([(-0.158, 1.214), (-0.146, 1.160), (-0.128, 1.110)], 0.0055, 12),
+             ([(0.120, 1.489), (0.152, 1.506), (0.184, 1.518)], 0.0050, 14), ([(0.134, 1.505), (0.158, 1.513)], 0.0026, 15)]
+    back = [([(0.037, 1.219), (-0.045, 1.262), (-0.120, 1.308), (-0.180, 1.352)], 0.0052, 31), ([(-0.062, 1.288), (-0.104, 1.306), (-0.150, 1.334)], 0.0110, 32),
+            ([(-0.088, 1.264), (-0.130, 1.290), (-0.172, 1.330)], 0.0042, 33), ([(-0.046, 1.126), (-0.102, 1.170), (-0.158, 1.238)], 0.0150, 34),
+            ([(-0.098, 1.128), (-0.128, 1.166), (-0.152, 1.206)], 0.0080, 35), ([(-0.040, 1.176), (-0.092, 1.212), (-0.150, 1.262)], 0.0034, 36),
+            ([(0.180, 1.380), (0.164, 1.310), (0.146, 1.250), (0.136, 1.212)], 0.0042, 37), ([(0.152, 1.146), (0.116, 1.166), (0.080, 1.198)], 0.0036, 39),
+            ([(0.158, 1.230), (0.142, 1.170), (0.118, 1.114)], 0.0060, 38), ([(-0.118, 1.552), (-0.152, 1.535), (-0.182, 1.512)], 0.0046, 40)]
     for S, m in ((front, F), (back, B)):
         for pts, w, seed in S:
-            c = slash(x, z, pts, w, seed); put(c * m, RED, 0.60); HGT[:] += (0.00008 * c * m).astype(f32)
+            c = slash(x, z, pts, w, seed, torn=0.10, rough=0.45); put(c * m, RED, 0.60); HGT[:] += (0.00008 * c * m).astype(f32)
     # inside of the sleeves: torn wedges that rise from the hem
     for s, sx in (("l", 1.0), ("r", -1.0)):
         a, e = J_("upperarm_" + s); ax = unit(e - a); L = np.linalg.norm(e - a); f = np.array([0, -1.0, 0]); f = unit(f - ax * float(f @ ax)); la = np.cross(ax, f)
@@ -393,15 +431,15 @@ def paint_shirt():
         r = X - a.astype(f32); t = r @ ax.astype(f32); th = np.arctan2(r @ la.astype(f32), r @ f.astype(f32)) * 0.062
         on = ((t > 0.02) & (np.abs(x) > 0.19)).astype(f32)
         for c0, w, h_, sd in ((-0.055, 0.017, 0.075, 51), (-0.040, 0.008, 0.055, 52), (-0.072, 0.007, 0.095, 53), (-0.128, 0.012, 0.070, 54), (-0.150, 0.006, 0.085, 55)):
-            c = slash(th, t, [(c0, 0.55 * L + 0.004), (c0 - 0.004, 0.55 * L - 0.5 * h_), (c0 + 0.006, 0.55 * L - h_)], w, sd, tail=0.7, side=-0.36)
+            c = slash(th, t, [(c0, KS.SLEEVE_T * L + 0.004), (c0 - 0.004, KS.SLEEVE_T * L - 0.5 * h_), (c0 + 0.006, KS.SLEEVE_T * L - h_)], w, sd, tail=0.7, side=-0.36, torn=0.10, rough=0.5)
             put(c * on, RED, 0.60)
         # FM on the outside of the shoulder
-        c0 = a + ax * (0.165 * L); decal(MARK, c0 + la * 0.06, np.cross(-ax, la) * 1.0, -ax, 0.074, facing=0.35, depth=0.08)
+        c0 = a + ax * (0.050 * L); decal(MARK, c0 + la * 0.06, np.cross(-ax, la) * 1.0, -ax, 0.074, facing=0.35, depth=0.08)
     X3 = np.array([1.0, 0, 0]); Z3 = np.array([0, 0, 1.0])
-    decal(MARK, (0, -0.10, 1.508), X3, Z3, 0.058, depth=0.12)
+    decal(MARK, (0, -0.10, 1.501), X3, Z3, 0.058, depth=0.12)
     decal(WORD, (0, -0.12, 1.427), X3, Z3, 0.318, arch=0.006, depth=0.14)
-    decal(MARK, (0, 0.08, 1.556), -X3, Z3, 0.056, depth=0.14)
-    decal(WORDW, (0, 0.10, 1.472), -X3, Z3, 0.336, arch=0.006, depth=0.16)
+    decal(MARK, (0, 0.08, 1.573), -X3, Z3, 0.056, depth=0.14)
+    decal(WORDW, (0, 0.10, 1.484), -X3, Z3, 0.336, arch=0.006, depth=0.16)
     # soft cloth folds: pulled from the armpits, gathered above the waistband
     wr = vnoise(x * 0.35 + 3, z, 0.020, 61, 2) * smooth01(1.24, 1.13, z) * 0.0011
     for sx in (1.0, -1.0):
@@ -423,13 +461,13 @@ def paint_shorts():
     band = 1 - body
     arcf = np.arctan2(x, -(y - 0.004)) * 0.155
     patch = KS.box(arcf, z, -0.043, 0.043, zband + 0.001, ztop - 0.001, 0.002)
-    HGT[:] += (band * (1 - inside(patch)) * (0.00065 * np.sin(arcf / 0.0074 * 2 * np.pi + 1.3 * vnoise(arcf, z * 0.3, 0.02, 5)) * (0.5 + 0.5 * np.cos((z - 1.077) / 0.031 * np.pi)))).astype(f32)
-    for zz in (ztop - 0.012, ztop - 0.024, ztop - 0.036, ztop - 0.048):
+    HGT[:] += (band * (1 - inside(patch)) * (0.00028 * np.sin(arcf / 0.0074 * 2 * np.pi + 1.3 * vnoise(arcf, z * 0.3, 0.02, 5)) * (0.5 + 0.5 * np.cos((z - 1.077) / 0.031 * np.pi)))).astype(f32)
+    for zz in (ztop - 0.020, ztop - 0.041):
         d = np.where(band > 0.5, z - zz, 9.0); d = np.where(patch < 0, 9.0, d); groove(d, 0.0012, 0.0005); stitches(d, arcf, 0.0032, 0.0007)
     groove(np.where(z > 1.0, patch, 9.0), 0.0011, 0.0006); stitches(np.where(z > 1.0, patch + 0.0035, 9.0), arcf + z, 0.0030, 0.0008)
     groove(z - zband, 0.0016, 0.0009); stitches(z - zband + 0.0040, arcf, 0.0030, 0.0008)
     # small gathers under the band
-    HGT[:] += (0.0011 * np.sin(arcf / 0.017 * 2 * np.pi + 2 * vnoise(arcf, z * 0.2, 0.03, 8)) * smooth01(zband - 0.050, zband - 0.004, z) * body).astype(f32)
+    HGT[:] += (0.0007 * np.sin(arcf / 0.021 * 2 * np.pi + 2 * vnoise(arcf, z * 0.2, 0.03, 8)) * smooth01(zband - 0.050, zband - 0.004, z) * body).astype(f32)
     # ---- drape: folds that radiate from the crotch and hang along the legs
     for sx in (1.0, -1.0):
         r = np.hypot(x - sx * 0.02, z - 0.872); th = np.arctan2((x - sx * 0.02) * sx, 0.872 - z)
@@ -437,7 +475,7 @@ def paint_shorts():
         HGT[:] += (0.0034 * np.sin(th * 7.5 + np.where(fr, 0.6, 2.1) + 0.8 * vnoise(x, z, 0.05, 12)) * w * smooth01(0.0, 0.5, th)).astype(f32)
     HGT[:] += (0.0022 * vnoise(a_, z * 0.28, 0.052, 13, 2) * smooth01(1.02, 0.90, z)).astype(f32)
     # ---- seams: centre, fly, side panel, hem, slit
-    trunk = z > 0.852
+    trunk = z > 0.878
     cf = np.where(trunk & fr, x, 9.0); cb = np.where(trunk & ~fr, x, 9.0)
     for d in (cf, cb):
         groove(d, 0.0011, 0.0007); stitches(np.abs(d) - 0.0036, z, 0.0030, 0.0008)
@@ -454,27 +492,23 @@ def paint_shorts():
     stitches(np.where(z < 0.80, hem - 0.0190, 9.0), a_, 0.0030, 0.0009, RED * 0.85); groove(np.where(z < 0.80, hem - 0.0205, 9.0), 0.0012, 0.0004)
     stitches(np.where((z < 0.79) & (np.abs(a_) < 0.03), np.abs(a_) - 0.0085, 9.0), z, 0.0030, 0.0009, RED * 0.85)
     # ---- red graphics in pattern coordinates (arc from the slit: - front, + back; height)
-    S = [([(-0.040, 1.036), (-0.030, 0.975), (-0.040, 0.915), (-0.062, 0.850)], 0.0190, 71, 0.0), ([(-0.064, 1.030), (-0.058, 0.975), (-0.066, 0.930)], 0.0060, 72, 0.0),
-         ([(-0.020, 1.020), (-0.014, 0.960), (-0.018, 0.900)], 0.0050, 73, 0.0), ([(-0.084, 0.980), (-0.082, 0.930), (-0.094, 0.880)], 0.0045, 74, 0.0),
-         ([(-0.014, 0.905), (-0.020, 0.860), (-0.034, 0.815)], 0.0070, 75, 0.0),
-         ([(0.112, 1.036), (0.108, 0.965), (0.120, 0.895), (0.128, 0.850)], 0.0075, 81, 0.0), ([(0.126, 1.030), (0.130, 0.970), (0.142, 0.905)], 0.0040, 82, 0.0),
-         ([(0.104, 0.905), (0.122, 0.830), (0.158, 0.765), (0.200, 0.712)], 0.0105, 83, 0.1), ([(0.100, 1.000), (0.102, 0.930), (0.104, 0.860)], 0.0050, 84, 0.0)]
+    S = [([(-0.044, 1.000), (-0.030, 0.935), (-0.036, 0.875), (-0.058, 0.815)], 0.0170, 71, 0.05), ([(-0.062, 1.036), (-0.052, 0.985), (-0.054, 0.930)], 0.0050, 72, 0.0),
+         ([(-0.020, 1.030), (-0.014, 0.960), (-0.018, 0.880)], 0.0042, 73, 0.0), ([(-0.080, 0.980), (-0.072, 0.930), (-0.080, 0.870)], 0.0040, 74, 0.0),
+         ([(0.108, 1.036), (0.103, 0.950), (0.106, 0.850)], 0.0040, 81, 0.0), ([(0.122, 1.030), (0.128, 0.960), (0.116, 0.870)], 0.0050, 82, 0.0),
+         ([(0.110, 0.822), (0.134, 0.758), (0.184, 0.710)], 0.0060, 83, 0.0)]
     onf = body * leg
     for pts, w, seed, sh in S:
-        c = slash(a_, z, pts, w, seed, side=sh); put(c * onf, RED, 0.55)
-    # bold slanted bars above the hem, front (two) and back (one wedge)
-    for (c0, w, h0, h1, lean, sd_) in ((-0.026, 0.0190, zhem + 0.001, 0.822, -0.30, 91), (-0.054, 0.0175, zhem + 0.001, 0.796, -0.30, 92), (-0.076, 0.0050, zhem + 0.004, 0.775, -0.30, 93),
-                                       (0.116, 0.0190, zhem + 0.001, 0.812, 0.22, 94), (0.138, 0.0070, zhem + 0.001, 0.772, 0.26, 95)):
-        u = a_ - (c0 + (z - zhem) * -lean * 0.55); top = h1 + (u / w) * 0.022 * np.sign(-lean)
-        jag = 0.0016 * vnoise(z, u * 0.1 + sd_, 0.010, sd_, 3)
-        c = inside(np.maximum(np.abs(u) - 0.5 * w + jag + 0.35 * w * smooth01(h1 - 0.05, h1, z), np.maximum(z - top, h0 - z)))
-        scr = vnoise(u + sd_, z * 0.10, 0.0030, sd_ + 3, 2); c = c * (1 - 0.9 * inside(-(scr - 0.55) * 0.005))
-        put(c * onf, RED, 0.55)
+        c = slash(a_, z, pts, w, seed, side=sh, torn=0.0, rough=0.30); put(c * onf, RED, 0.55)
+    # solid slanted bars above the hem, pointed at the top
+    for P_ in ([(-0.057, 0.716), (-0.035, 0.716), (-0.0165, 0.812), (-0.0190, 0.846)], [(-0.085, 0.716), (-0.064, 0.716), (-0.0385, 0.802), (-0.0420, 0.832)], [(-0.096, 0.720), (-0.0915, 0.720), (-0.0650, 0.806)],
+               [(0.106, 0.716), (0.129, 0.716), (0.1125, 0.812), (0.1085, 0.830)], [(0.136, 0.716), (0.144, 0.716), (0.124, 0.786)]):
+        put(polygon(a_, z, P_) * onf, RED, 0.55)
+    HGT[:] *= (1 - 0.92 * smooth01(-0.30, -0.70, NL[:, 2])).astype(f32)          # the crotch panel stays smooth
     # ---- prints
-    zm = 0.5 * (1.026 + 0.733); L = 0.292
+    zm = 0.5 * (1.032 + 0.752); L = 0.280
     for s in (1.0, -1.0):                                               # top of the letters towards the front on both sides
         m = (sd == s) & (body > 0.5)
-        along = (z - zm) * s; across = -(a_ - 0.047)
+        along = (z - zm) * s; across = -(a_ - 0.052)
         c_ = (np.where(m, along, 9.0), np.where(m, across, 9.0))
         decal(WORDW, None, None, None, L, coords=c_, stretch=1.10)
     X3, Z3 = np.array([1.0, 0, 0]), np.array([0, 0, 1.0])
@@ -494,18 +528,18 @@ def paint_gloves():
     far = np.full(n, 9.0)
     piping = lambda d, m, w=0.0017: (put(line(np.where(m, d, far), w), RED, 0.42), ridge(np.where(m, d, far), w * 0.7, 0.0005))     # noqa: E731
     al = np.arctan2(v, u - 0.7 * K) * 0.05
-    b = np.where(dors & hand, P["back"], far); groove(b - 0.0018, 0.0012, 0.0010); stitches(b + 0.0052, al, 0.0032, 0.0008, RED * 0.9)
+    b = np.where(dors & hand, P["back"], far); groove(b - 0.0018, 0.0012, 0.0010); stitches(b + 0.0046, al, 0.0024, 0.00055, RED * 0.75)
     for k in ("low1", "low2"):
         d = np.where(dors & hand, P[k], far); groove(d - 0.0010, 0.0010, 0.0008); stitches(d + 0.0036, al, 0.0032, 0.0007)
     for k in ("palm_top", "palm_heel"):
-        d = np.where(palm & hand, P[k], far); groove(d - 0.0010, 0.0010, 0.0008); stitches(d + 0.0036, al, 0.0032, 0.0008, RED * 0.9)
+        d = np.where(palm & hand, P[k], far); groove(d - 0.0010, 0.0010, 0.0008); stitches(d + 0.0034, al, 0.0024, 0.00055, RED * 0.75)
     # red welt along both edges of the hand (between back and palm)
     edge = np.where(hand & (np.abs(u - 0.45 * K) < 0.62 * K), (s - 0.055) * 0.020, far); piping(edge, np.ones(n, bool), 0.0018)
     # finger pads: stitched all around, red thread on the sides
     fin = ft >= 0
     for t0 in (0.12, 0.92):
         d = np.where(fin & (fd > -0.2), (ft - t0) * 0.036, far); groove(d, 0.0011, 0.0009)
-    stitches(np.where(fin, (fd - 0.02) * 0.009, far), ft * 0.036, 0.0032, 0.0008, RED * 0.9)
+    stitches(np.where(fin, (fd - 0.02) * 0.009, far), ft * 0.036, 0.0024, 0.00055, RED * 0.75)
     stitches(np.where(fin, (ft - 0.86) * 0.036, far), fd * 0.012, 0.0030, 0.0007)
     # palm opening: mannequin skin inside a red welt
     h = np.where(palm & hand, P["hole"], far); put(inside(h), SKIN, 0.52); HGT[inside(h) > 0.5] = 0
@@ -529,7 +563,7 @@ def paint_gloves():
         m = np.array([sx, 1, 1]); W0, K0, N0 = w * m, k_ * m, nn * m
         up = -K0; right = np.cross(up, N0)
         c = W0 + K0 * (0.70 * K) - (a * m) * 0.004
-        decal(MARK, c + N0 * 0.02, right, up, 0.058, facing=0.30, depth=0.06)
+        decal(MARK, c + N0 * 0.02, right, up, 0.066, facing=0.30, depth=0.06)
         fa = unit(J["H_hand_l"] - J["H_lowerarm_l"]) * m
         decal(MARK, W0 + fa * -0.040 + N0 * 0.03 - (a * m) * 0.006, np.cross(-fa, N0), -fa, 0.028, facing=0.4, depth=0.05)
 
@@ -544,7 +578,7 @@ def paint_shin():
     # ---- shell
     sh = part == 0
     d = np.where(sh & out, shin_panel(s, m), far)
-    groove(d - 0.0010, 0.0014, 0.0012); put(line(d - 0.0010, 0.0026), RED, 0.42); ridge(d - 0.0010, 0.0010, 0.0007)
+    groove(d - 0.0010, 0.0014, 0.0012); put(line(d - 0.0010, 0.0036), RED, 0.42); ridge(d - 0.0010, 0.0010, 0.0007)
     al = np.where(np.abs(d) < 0.02, m + np.abs(s), m); stitches(d + 0.0065, al, 0.0034, 0.0008); stitches(d - 0.0065, al, 0.0034, 0.0008)
     top = np.where(sh & out, m - np.vectorize(float)(0) - KS.shin_top(s), far)
     edge = np.radians(SHIN["edge_deg"]) * np.interp(m, [0.06, 0.15, 0.25, 0.33, 0.40], [0.063, 0.064, 0.057, 0.049, 0.047])
@@ -552,7 +586,7 @@ def paint_shin():
     put((sh & rim) * 1.0, RED, 0.42); put(np.where(sh & out, inside(top - 0.0016), 0), RED, 0.42)
     # painted wear of the sheet: torn red accents low on the outer wing
     for sx in (1.0, -1.0):
-        c = slash(s * sx, m, [(0.054, 0.372), (0.0555, 0.330), (0.0615, 0.275)], 0.0085, 5, side=-0.2); put(np.where(sh & out, c, 0), RED, 0.45)
+        c = slash(s * sx, m, [(0.054, 0.372), (0.0555, 0.330), (0.0615, 0.275)], 0.0042, 5, side=-0.2, torn=0.0, rough=0.4); put(np.where(sh & out, c, 0), RED, 0.45)
     # quilting line across the bottom of the panel
     dq = np.where(sh & out & (shin_panel(s, m) < -0.004), m - 0.352, far); groove(dq, 0.0016, 0.0008)
     # ---- instep pad
@@ -561,7 +595,7 @@ def paint_shin():
     put((ins & rim) * 1.0, RED, 0.42)
     fe = np.where(ins & out, Ltot - m, far); put(inside(fe - 0.0018), RED, 0.42); groove(fe - 0.0045, 0.0012, 0.0008); stitches(fe - 0.0085, s, 0.0034, 0.0008)
     wing = np.where(ins & out & (m > 0.25 * Ltot), np.abs(s) - (0.036 + 0.010 * smooth01(0.3 * Ltot, Ltot, m)), far)
-    groove(wing, 0.0013, 0.0010); put(line(wing, 0.0018), RED, 0.42); stitches(wing + 0.0045, m, 0.0034, 0.0008)
+    groove(wing, 0.0013, 0.0010); put(line(wing, 0.0026), RED, 0.42); stitches(wing + 0.0045, m, 0.0034, 0.0008)
     bend = np.where(ins & out, m - 0.30 * Ltot, far); groove(bend, 0.0020, 0.0014); stitches(bend - 0.0050, s, 0.0034, 0.0008)
     # ---- arch band and back: woven elastic and neoprene
     for p_ in (2, 3):

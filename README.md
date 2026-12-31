@@ -72,6 +72,7 @@ that build stage, extract the ZIP in `assets/character/build/`.
 | `fm sheet` | Four views of the 3D athlete under your character sheet (`assets/reference/character_3d_vs_sheet.jpg`) |
 | `fm drive NAME --kaggle` | Driving video (3D motion, no graphics) for the free cloud AI pass - see `kaggle/README.md` |
 | `fm adopt NAME --clip CLIP.mp4` | Bring a generated clip back: upscale to the project size, graphics in sync, quality checks |
+| `fm duo` | "BEGINNER VS PRO": 40 s, 1920x1080, 60 fps, two athletes with the reference-matched character. Writes a clean version and a version with titles to `projects/beginner_vs_pro_v2/output`; run it again to continue an interrupted render. `--character classic` = first version (old character, 30 fps) |
 
 ### Options of `make` / `new`
 

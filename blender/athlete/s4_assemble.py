@@ -46,14 +46,22 @@ for i in range(len(co)):
     if any(BV[k].ray_cast(o, d, 0.030)[0] is not None for k in gear):
         hid[i] = 1.0
 ed = np.array([e.vertices[:] for e in body.data.edges]); deg = degrees_of(ed, len(co))
-for _ in range(4):                                   # stay away from the openings of the garments
-    m = np.ones(len(co)); np.minimum.at(m, ed[:, 0], hid[ed[:, 1]]); np.minimum.at(m, ed[:, 1], hid[ed[:, 0]]); hid = np.minimum(hid, m)
-for _ in range(3):
-    hid = 0.5 * hid + 0.5 * np.minimum(neighbours_mean(hid, ed, deg), 1)
+# the step fades in well inside the garments: 1.5 cm from a tight edge, 4 cm from the loose hem of the shorts
+from mathutils.kdtree import KDTree                                       # noqa: E402
+vis = np.where(hid == 0)[0]; kd = KDTree(len(vis))
+for j, i in enumerate(vis):
+    kd.insert(co[i], j)
+kd.balance()
+dist = np.array([kd.find(c)[2] if h else 0.0 for c, h in zip(co, hid)])
+loose = smooth01(0.90, 0.84, co[:, 2]) * smooth01(0.60, 0.66, co[:, 2]) * (np.abs(co[:, 0]) < 0.30)
+hid = np.where(hid > 0, smooth01(0.010 + 0.030 * loose, 0.028 + 0.045 * loose, dist), 0.0)
 fing = SK.w(*[f + "_01_" + s for f in ("index", "middle", "ring", "pinky", "thumb") for s in "lr"])
-sink = hid * (0.0042 - 0.0026 * np.clip(fing, 0, 1))
+deep = smooth01(1.02, 0.94, co[:, 2]) * smooth01(0.765, 0.82, co[:, 2]) * (np.abs(co[:, 0]) < 0.30)      # hips and groin fold strongly in kicks
+sink = hid * (0.0042 - 0.0026 * np.clip(fing, 0, 1) + 0.0115 * deep)
 body.data.vertices.foreach_set("co", (co - nr * sink[:, None]).ravel()); body.data.update()
 vg = body.vertex_groups.new(name="fm_hidden"); vg.add([int(i) for i in np.where(hid > 0.98)[0]], 1.0, 'REPLACE')
+# skin far inside the kit is left out of renders (Mask modifier in s6); the mesh itself stays complete.  Looser openings keep more skin.
+vg = body.vertex_groups.new(name="fm_covered"); vg.add([int(i) for i in np.where((hid > 0.98) & (dist > 0.045 + 0.13 * loose) & (fing < 0.01))[0]], 1.0, 'REPLACE')
 print("FM_HIDDEN %d of %d skin vertices, %.1fs" % ((hid > 0.98).sum(), len(co), time.time() - T0))
 
 
@@ -79,7 +87,8 @@ def charts(key):
         side = P[:, 0] > 0
         mid = np.where(P[:, 2] < 0.86, yy > np.where(side, 1, 1) * -0.012, arc > 0)
         front = np.where(np.abs(arc) < 0.10, arc < 0, ~mid)
-        return front * 1 + side * 2, None
+        lip = np.empty(len(P), np.int32); me.attributes["lip"].data.foreach_get("value", lip)          # the folds get their own strips
+        return front * 1 + side * 2 + lip * 4, None
     dom = None
     if key == "Gloves":
         p0 = vec_attr(ob, "p0"); s = np.array([p0[list(p.vertices), 2].mean() for p in me.polygons])
@@ -167,7 +176,7 @@ def clean(ch, me, it=6, small=60):
 def unwrap(key):
     ob = OB[key]; me = ob.data
     ch, _ = charts(key)
-    ch, ef = clean(np.asarray(ch, int), me, small=60 if key != "ShinGuards" else 1)
+    ch, ef = clean(np.asarray(ch, int), me, small=1 if key == "ShinGuards" else 6 if key == "Shorts" else 60)
     seam = np.zeros(len(me.edges), bool)
     for e in me.edges:
         fs = ef.get(tuple(sorted(e.vertices[:])), ef.get(e.key, []))
@@ -204,7 +213,7 @@ def ao(key, rays=40, dist=0.35):
     rng = np.random.default_rng(3); g = (1 + 5 ** 0.5) / 2; i = np.arange(rays)
     z = np.sqrt(1 - (i + 0.5) / rays); ph = 2 * np.pi * i / g; r = np.sqrt(1 - z * z)
     base = np.stack([r * np.cos(ph), r * np.sin(ph), z], 1)
-    out = np.ones(len(P)); trees = list(BV2.values())
+    out = np.ones(len(P)); trees = list(BV2.values()) if key != "Body" else [BV2["Body"]]      # the kit slides over the skin: no baked cloth shadow
     for k in range(len(P)):
         n = N[k]; a = np.array([1.0, 0, 0]) if abs(n[0]) < 0.7 else np.array([0, 1.0, 0])
         u = np.cross(n, a); u /= np.linalg.norm(u); v = np.cross(n, u)
@@ -282,6 +291,17 @@ def export(key, lv):
 unwrap(KEY)
 BV2 = {k: BVHTree.FromPolygons([Vector(c) for c in get(OB[k])], [p.vertices[:] for p in OB[k].data.polygons]) for k in OB}
 AO = {KEY: ao(KEY, 24 if KEY == "Body" else 40)}
+if KEY in ("Body", "Shirt"):                                              # grooves between the muscles
+    e_ = np.array([e.vertices[:] for e in OB[KEY].data.edges]); c0 = get(OB[KEY]); dg_ = degrees_of(e_, len(c0)); a_ = c0.copy()
+    for _ in range(3 if KEY == "Body" else 1):
+        a_ = 0.5 * a_ + 0.5 * neighbours_mean(a_, e_, dg_)
+    b_ = a_.copy()
+    for _ in range(45 if KEY == "Body" else 12):
+        b_ = 0.5 * b_ + 0.5 * neighbours_mean(b_, e_, dg_)
+    cav = np.clip(((b_ - a_) * get(OB[KEY], "normal")).sum(1) / 0.0030, 0, 1)
+    if KEY == "Body":
+        cav = cav * (1 - np.clip(SK.w("head", "neck_01", *[n for n in SK.names if n.startswith(("hand", "foot", "ball", "index", "middle", "ring", "pinky", "thumb"))]), 0, 1))
+    AO[KEY] = AO[KEY] * (1 - 0.42 * cav)
 a = OB[KEY].data.attributes.new("fm_ao", 'FLOAT', 'POINT'); a.data.foreach_set("value", AO[KEY].astype(np.float32))
 print("FM_AO %.1fs" % (time.time() - T0))
 export(KEY, {"Shorts": 3}.get(KEY, 2))

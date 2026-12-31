@@ -12,20 +12,20 @@
  },
  "measured": {
   "chest": 112.0,
-  "chest_z": 1.38,
+  "chest_z": 1.4,
   "waist": 82.0,
-  "waist_z": 1.15,
+  "waist_z": 1.14,
   "upperarm": 41.01,
-  "lowerarm": 34.99,
+  "lowerarm": 36.5,
   "thigh": 60.5,
-  "calf": 43.52,
-  "height": 185.04,
-  "inseam": 87.04,
-  "head": 23.17,
+  "calf": 43.51,
+  "height": 185.06,
+  "inseam": 87.05,
+  "head": 22.87,
   "foot": 27.97,
-  "span": 190.14,
-  "shoulder": 48.03,
-  "deltoid_to_deltoid": 62.47,
-  "neck": 44.5
+  "span": 190.3,
+  "shoulder": 46.79,
+  "deltoid_to_deltoid": 62.3,
+  "neck": 53.27
  }
 }

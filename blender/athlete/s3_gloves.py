@@ -59,10 +59,22 @@ def glove():
     for _ in range(5):
         NS = NS + neighbours_mean(NS, ed, deg); NS /= np.linalg.norm(NS, axis=1)[:, None]
     r = P - w
-    u, v = r @ k, r @ a
+    u, v = r @ k, r @ a / HAND_WIDE                    # panel outlines are laid out on the unwidened hand
     # below the wrist the forearm frame takes over
     uf = r @ fa; u = np.where(uf < 0, uf, u)
     s = NS @ n
+    # mesh lines slide onto the outlines of the pads, so the padding steps are straight
+    free = np.ones(nv, bool); free[hemi] = False
+    for name, side in (("back", 1), ("low1", 1), ("low2", 1), ("palm_top", -1), ("palm_heel", -1), ("hole", -1)):
+        for _ in range(2):
+            d0 = G.panels(u, v, s)[name]; e_ = 2e-4
+            gu, gv = (G.panels(u + e_, v, s)[name] - d0) / e_, (G.panels(u, v + e_, s)[name] - d0) / e_
+            g2 = np.maximum(gu * gu + gv * gv, 0.25)
+            m = free & (u > 0.004) & (u < 0.90 * K) & (np.abs(d0) < 0.0023) & ((s > 0.25) if side > 0 else (s < -0.20))
+            mv = (-(d0 / g2) * gu)[:, None] * k + (-(d0 / g2) * gv * HAND_WIDE)[:, None] * a
+            mv = mv - NS * (mv * NS).sum(1)[:, None]; S[m] += mv[m]; P[m] += mv[m]
+            r = P - w; uf = r @ fa; v = r @ a / HAND_WIDE; u = np.where(uf < 0, uf, r @ k)
+            free[m & (_ == 1)] = False
     W = SK.W[src]
     fw = np.stack([SK.w(f + "_01_l", f + "_02_l", f + "_03_l")[src] for f in FINGERS], 1)
     which = fw.argmax(1); ft = np.full(nv, -1.0); fd = np.zeros(nv)

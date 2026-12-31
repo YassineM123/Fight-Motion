@@ -26,19 +26,22 @@ SCENES = [
 # stage layout (metres): where each athlete stands, and which way both face
 LAYOUT = {"facing": 68.0, "beginner": [-1.70, 0.0], "pro": [0.98, 0.0]}
 # props: the dummies stand on the floor during the jab scene, the slip balls hang in during the defense scene
-DUMMY = {"rise": [12.05, 12.95], "sink": [19.05, 19.95], "head_z": 1.56}
+DUMMY = {"rise": [12.05, 12.95], "sink": [19.05, 19.95], "head_z": 1.60}
 BALL = {"drop": [28.05, 28.95], "lift": [35.05, 35.95], "arrivals": [30.0, 32.2, 34.4], "period": 2.2,
-        "far": 1.18, "near": 0.22, "z": 1.52}
+        "far": 1.18, "near": 0.22, "z": 1.60}
 
+# guard of the owner's reference sheets (same numbers as combat/library.py): upright trunk, both gloves at the chin
 PRO_GUARD = {
-    "pelvis": {"pos": [0.0, 0.0, -0.085], "yaw": -36, "pitch": 4},
-    "chest": {"yaw": -8, "pitch": 9}, "head": {"yaw": -6, "pitch": 8},
+    "pelvis": {"pos": [0.0, 0.0, -0.062], "yaw": -32, "pitch": 1}, "chest": {"yaw": -6, "pitch": 3}, "head": {"yaw": -5, "pitch": 6},
+    "arm_l": {"at": {"space": "head", "pos": [0.105, 0.255, -0.165]}, "elbow": 8, "pron": 8, "shrug": 5, "protract": 3},
+    "arm_r": {"at": {"space": "head", "pos": [-0.115, 0.175, -0.165]}, "elbow": 28, "pron": 8, "shrug": 5, "protract": 0},
+    "leg_l": {"pos": [0.17, 0.25, 0.0], "yaw": -10}, "leg_r": {"pos": [-0.20, -0.25, 0.0], "yaw": -30, "heel": 17},
 }
 BEGINNER_GUARD = {
     "pelvis": {"pos": [0.0, 0.0, -0.012], "yaw": -12, "pitch": -4, "roll": 0},
     "chest": {"yaw": -4, "pitch": -3, "roll": 0}, "head": {"yaw": 0, "pitch": -9, "roll": 0},
-    "arm_l": {"at": {"space": "chest", "pos": [0.20, 0.36, -0.20]}, "elbow": 48, "pron": 40, "shrug": 0, "protract": 0},
-    "arm_r": {"at": {"space": "chest", "pos": [-0.23, 0.29, -0.27]}, "elbow": 52, "pron": 40, "shrug": 0, "protract": 0},
+    "arm_l": {"at": {"space": "chest", "pos": [0.19, 0.33, -0.17]}, "elbow": 46, "pron": 28, "shrug": 0, "protract": 0},
+    "arm_r": {"at": {"space": "chest", "pos": [-0.20, 0.26, -0.24]}, "elbow": 50, "pron": 28, "shrug": 0, "protract": 0},
     "leg_l": {"pos": [0.085, 0.09, 0.0], "yaw": 8, "heel": 0, "knee": -4},
     "leg_r": {"pos": [-0.085, -0.05, 0.0], "yaw": -12, "heel": 0, "knee": -4},
 }
@@ -144,24 +147,24 @@ def pro_script(lib):
     # 1 - from guard back to neutral, then a crisp step into the stance
     S.key(0.0, G).hold(0.35)
     S.key(1.15, N, "smooth", 0.02, 0.4).hold(1.55)
-    load = merge(G, {"pelvis": {"pos": [-0.02, -0.03, -0.06], "yaw": -34}, "leg_l": {"pos": [0.14, 0.18, 0.0]},
+    load = merge(G, {"pelvis": {"pos": [-0.02, -0.03, -0.045], "yaw": -30}, "leg_l": {"pos": [0.15, 0.15, 0.0]},
                      "arm_l": {"at": {"space": "chest", "pos": [0.16, 0.30, -0.18]}}, "arm_r": {"at": {"space": "chest", "pos": [-0.15, 0.22, -0.18]}}})
     S.key(1.95, load, "smooth", 0.03, 0.3)
-    S.key(2.35, merge(G, {"pelvis": {"pos": [0.0, 0.01, -0.115]}}), "snap", 0.03, 0.4)
+    S.key(2.35, merge(G, {"pelvis": {"pos": [0.0, 0.01, -0.095]}}), "snap", 0.03, 0.4)
     S.key(2.75, G, "smooth").hold(4.2)
     # 2 - the stance is loaded evenly: weight forward, back, level change, always over the base
-    fwd = merge(G, {"pelvis": {"pos": [0.012, 0.055, -0.10], "pitch": 6}, "leg_r": {"heel": 36}})
-    back = merge(G, {"pelvis": {"pos": [-0.02, -0.055, -0.10], "pitch": 2}, "leg_r": {"heel": 20}})
-    low = merge(G, {"pelvis": {"pos": [0.0, 0.0, -0.17], "pitch": 8}, "chest": {"pitch": 12}, "head": {"pitch": 4}})
+    fwd = merge(G, {"pelvis": {"pos": [0.012, 0.055, -0.078], "pitch": 3}, "leg_r": {"heel": 28}})
+    back = merge(G, {"pelvis": {"pos": [-0.02, -0.055, -0.078], "pitch": 0}, "leg_r": {"heel": 9}})
+    low = merge(G, {"pelvis": {"pos": [0.0, 0.0, -0.165], "pitch": 5}, "chest": {"pitch": 7}, "head": {"pitch": 4}})
     S.key(5.0, fwd, idle=0.6).hold(5.5).key(6.2, back, idle=0.6).hold(6.7).key(7.4, G).hold(8.2)
     S.key(8.8, low, idle=0.4).hold(9.4).key(10.0, G).hold(10.6)
-    S.key(11.0, merge(G, {"chest": {"yaw": -16}, "pelvis": {"yaw": -41}}), idle=0.8).key(11.4, G).hold(13.0)
+    S.key(11.0, merge(G, {"chest": {"yaw": -14}, "pelvis": {"yaw": -38}}), idle=0.8).key(11.4, G).hold(13.0)
     # 3 - jab: hip, shoulder, hand; chin behind the shoulder, the rear hand stays home, back on the same line
-    J = merge(G, {"pelvis": {"pos": [0.0, 0.065, -0.09], "yaw": -47, "pitch": 5}, "chest": {"yaw": -16, "pitch": 9},
-                  "head": {"yaw": -8, "pitch": 11},
+    J = merge(G, {"pelvis": {"pos": [0.0, 0.050, -0.072], "yaw": -46, "pitch": 3}, "chest": {"yaw": -18, "pitch": 5},
+                  "head": {"yaw": -7, "pitch": 9},
                   "arm_l": {"at": {"space": "punch", "l": 0.03, "u": DUMMY["head_z"] - 0.055, "ext": 0.985}, "elbow": 52,
                             "pron": 88, "shrug": 16, "protract": 20},
-                  "leg_l": {"pos": [0.15, 0.345, 0.0], "yaw": -12}, "leg_r": {"heel": 34}})
+                  "arm_r": {"elbow": 36}, "leg_r": {"heel": 30}})                    # the feet stay planted
     J["arm_l"]["at"] = {"space": "punch", "l": 0.03, "u": DUMMY["head_z"] - 0.055, "ext": 0.985}
     for t in (13.55, 15.05, 16.55, 16.98, 18.35):
         S.hold(t - 0.17) if S.keys[-1]["t"] < t - 0.20 else None
@@ -189,12 +192,13 @@ def pro_script(lib):
     S.hold(29.32)
     # 5 - defense: slip outside, slip inside, roll under; eyes on the ball, hands up, weight between the feet
     a1, a2, a3 = BALL["arrivals"]
-    slip_r = merge(G, {"pelvis": {"pos": [-0.075, 0.02, -0.15], "yaw": -44, "pitch": 7, "roll": -8},
-                       "chest": {"yaw": -12, "pitch": 12, "roll": -15}, "head": {"yaw": -2, "pitch": 8, "roll": -8}})
-    slip_l = merge(G, {"pelvis": {"pos": [0.085, 0.03, -0.15], "yaw": -22, "pitch": 8, "roll": 8},
-                       "chest": {"yaw": 4, "pitch": 12, "roll": 15}, "head": {"yaw": -6, "pitch": 8, "roll": 8}})
-    duck = merge(G, {"pelvis": {"pos": [0.0, -0.01, -0.36], "yaw": -36, "pitch": 12}, "chest": {"yaw": -8, "pitch": 17},
-                     "head": {"yaw": -6, "pitch": 0}, "leg_r": {"heel": 38}})
+    slip_r = merge(G, {"pelvis": {"pos": [-0.080, 0.02, -0.140], "yaw": -42, "pitch": 5, "roll": -8},
+                       "chest": {"yaw": -12, "pitch": 9, "roll": -16}, "head": {"yaw": -2, "pitch": 8, "roll": -8}})
+    slip_l = merge(G, {"pelvis": {"pos": [0.088, 0.03, -0.140], "yaw": -20, "pitch": 6, "roll": 8},
+                       "chest": {"yaw": 4, "pitch": 9, "roll": 16}, "head": {"yaw": -6, "pitch": 8, "roll": 8}})
+    duck = merge(G, {"pelvis": {"pos": [0.0, -0.01, -0.36], "yaw": -34, "pitch": 11}, "chest": {"yaw": -7, "pitch": 15},
+                     "head": {"yaw": -6, "pitch": 0}, "leg_r": {"heel": 38},
+                     "arm_r": {"at": {"space": "head", "pos": [-0.125, 0.22, -0.155]}, "elbow": 40}})
     S.key(a1 - 0.24, slip_r, "smooth", 0.03, 0.15).hold(a1 + 0.26).key(a1 + 0.72, G, "smooth", 0.02).hold(a2 - 0.68)
     S.key(a2 - 0.24, slip_l, "smooth", 0.03, 0.15).hold(a2 + 0.26).key(a2 + 0.72, G, "smooth", 0.02).hold(a3 - 0.74)
     S.key(a3 - 0.26, duck, "smooth", 0.02, 0.1).hold(a3 + 0.28).key(a3 + 0.70, G, "smooth", 0.02)
@@ -255,26 +259,30 @@ def beginner_script(lib):
     S.hold(20.5)
     # 4 - footwork: feet close and cross, the body bobs, the weight arrives before the feet do
     cross = merge(B, {"pelvis": {"pos": [0.0, 0.17, -0.03], "pitch": 7, "roll": -5}, "chest": {"pitch": 6, "roll": -6},
-                      "leg_l": {"pos": [0.05, 0.10, 0.0]}, "leg_r": {"pos": [0.03, 0.31, 0.0], "yaw": -18},
+                      "leg_l": {"pos": [0.095, 0.09, 0.0]}, "leg_r": {"pos": [-0.03, 0.36, 0.0], "yaw": -4},
                       "arm_l": {"at": {"space": "chest", "pos": [0.34, 0.28, -0.22]}}, "arm_r": {"at": {"space": "chest", "pos": [-0.38, 0.16, -0.22]}}})
     over = merge(cross, {"pelvis": {"pos": [0.03, 0.31, -0.03], "pitch": 9, "roll": 6}, "chest": {"pitch": 9, "roll": 8},
-                         "leg_l": {"pos": [0.12, 0.42, 0.0]}, "leg_r": {"pos": [-0.02, 0.28, 0.0], "heel": 20}})
+                         "leg_l": {"pos": [0.19, 0.43, 0.0]}, "leg_r": {"pos": [-0.03, 0.35, 0.0], "yaw": -6, "heel": 20}})
     S.key(21.05, cross, "smooth", 0.0, 0.5).key(21.55, over, "smooth", 0.0, 0.4)
     S.key(22.10, move(B, 0.02, 0.33), "smooth", 0.0, 0.9).hold(22.5)
     backx = merge(move(B, 0.02, 0.18), {"pelvis": {"pitch": -8, "roll": 5}, "chest": {"pitch": -8, "roll": 7}, "head": {"pitch": -12}})
-    backx["leg_l"]["pos"] = [0.0, 0.02, 0.0]; backx["leg_r"]["pos"] = [-0.05, 0.26, 0.0]; backx["pelvis"]["pos"] = [0.0, 0.12, -0.035]
+    backx["leg_l"]["pos"] = [0.05, 0.02, 0.0]; backx["leg_r"]["pos"] = [-0.10, 0.27, 0.0]; backx["pelvis"]["pos"] = [0.0, 0.12, -0.035]
     backx["arm_l"]["at"] = {"space": "chest", "pos": [0.42, 0.24, -0.08]}; backx["arm_r"]["at"] = {"space": "chest", "pos": [-0.42, 0.18, -0.05]}
     S.key(22.95, backx, "smooth", 0.0, 0.5)
     S.key(23.45, merge(move(B, 0.0, -0.03), {"pelvis": {"pitch": 6}, "chest": {"pitch": 9}}), "smooth", 0.0, 0.6)
     S.key(23.95, B, idle=0.9)
     # sideways: the feet meet, then cross
     together = move(B, 0.10, 0.0)
-    together["leg_l"]["pos"] = [0.10, 0.06, 0.0]; together["leg_r"]["pos"] = [0.00, 0.0, 0.0]; together["pelvis"]["roll"] = 5; together["chest"]["roll"] = 6
+    together["leg_l"]["pos"] = [0.12, 0.06, 0.0]; together["leg_r"]["pos"] = [-0.02, 0.0, 0.0]; together["pelvis"]["roll"] = 5; together["chest"]["roll"] = 6
     crossed = merge(move(B, 0.17, 0.0), {"pelvis": {"roll": -7, "pitch": 3}, "chest": {"roll": -9, "pitch": 5}})
-    crossed["leg_l"]["pos"] = [0.12, -0.03, 0.0]; crossed["leg_r"]["pos"] = [0.22, 0.11, 0.0]
+    crossed["leg_l"]["pos"] = [0.12, -0.08, 0.0]; crossed["leg_r"]["pos"] = [0.25, 0.25, 0.0]
     crossed["arm_l"]["at"] = {"space": "chest", "pos": [0.40, 0.26, -0.12]}; crossed["arm_r"]["at"] = {"space": "chest", "pos": [-0.40, 0.20, -0.18]}
-    S.key(24.50, together, "smooth", 0.0, 0.5).key(25.05, crossed, "smooth", 0.0, 0.4)
-    S.key(25.60, move(B, 0.24, 0.02), "smooth", 0.0, 0.8)
+    reach_over = merge(crossed, {"pelvis": {"pos": [0.09, 0.02, -0.03], "roll": -2}, "chest": {"roll": -3}})      # the rear foot goes round the front one
+    reach_over["leg_l"]["pos"] = [0.12, 0.0, 0.0]; reach_over["leg_r"]["pos"] = [0.02, 0.25, 0.0]
+    untangle = merge(crossed, {"pelvis": {"pos": [0.27, 0.03, -0.03], "roll": 5}, "chest": {"roll": 7}})
+    untangle["leg_l"]["pos"] = [0.38, -0.05, 0.0]
+    S.key(24.42, together, "smooth", 0.0, 0.5).key(24.74, reach_over, "smooth", 0.0, 0.4).key(25.06, crossed, "smooth", 0.0, 0.4)
+    S.key(25.40, untangle, "smooth", 0.0, 0.5).key(25.75, move(B, 0.24, 0.02), "smooth", 0.0, 0.8)
     S.key(26.15, together, "smooth", 0.0, 0.5).key(26.70, move(B, -0.02, 0.0), "smooth", 0.0, 0.8)
     # flat-footed bounce on the spot
     t = 26.95
@@ -286,18 +294,18 @@ def beginner_script(lib):
     # 5 - defense: turns the face away, closes up blind, leans back over the heels and gets lost
     flinch = merge(B, {"pelvis": {"pos": [-0.02, -0.14, -0.04], "yaw": -34, "pitch": -12, "roll": -4},
                        "chest": {"yaw": -26, "pitch": -12, "roll": -6}, "head": {"yaw": -48, "pitch": 4, "roll": -10},
-                       "arm_l": {"at": {"space": "head", "pos": [0.07, 0.24, 0.00]}, "elbow": 66, "pron": 80},
-                       "arm_r": {"at": {"space": "head", "pos": [-0.10, 0.20, 0.03]}, "elbow": 70, "pron": 80},
+                       "arm_l": {"at": {"space": "head", "pos": [0.11, 0.27, 0.00]}, "elbow": 66, "pron": 80},
+                       "arm_r": {"at": {"space": "head", "pos": [-0.12, 0.19, 0.04]}, "elbow": 70, "pron": 80},
                        "leg_r": {"pos": [-0.10, -0.30, 0.0], "yaw": -34}})
     lost = merge(B, {"pelvis": {"pos": [-0.02, -0.17, -0.03], "pitch": -4, "yaw": -24}, "chest": {"pitch": 0}, "head": {"yaw": 14, "pitch": -4},
                      "leg_l": {"pos": [0.085, -0.05, 0.0]}, "leg_r": {"pos": [-0.085, -0.24, 0.0]}})
     windmill = merge(lost, {"pelvis": {"pos": [0.03, -0.27, -0.04], "pitch": -13, "roll": 6}, "chest": {"pitch": -12, "roll": 9}, "head": {"yaw": 24, "pitch": -10},
-                            "arm_l": {"at": {"space": "chest", "pos": [0.40, 0.34, 0.08]}, "elbow": 72, "pron": 70},
+                            "arm_l": {"at": {"space": "chest", "pos": [0.44, 0.30, -0.20]}, "elbow": 66, "pron": 60},
                             "arm_r": {"at": {"space": "chest", "pos": [-0.42, 0.20, 0.10]}, "elbow": 72, "pron": 70},
                             "leg_l": {"heel": 0}, "leg_r": {"pos": [-0.11, -0.43, 0.0]}})
     crouch = merge(lost, {"pelvis": {"pos": [-0.03, -0.30, -0.17], "pitch": 17, "yaw": -30}, "chest": {"pitch": 26, "yaw": -14}, "head": {"yaw": -20, "pitch": 34},
-                          "arm_l": {"at": {"space": "head", "pos": [0.10, 0.13, 0.06]}, "elbow": 60, "pron": 60},
-                          "arm_r": {"at": {"space": "head", "pos": [-0.10, 0.11, 0.08]}, "elbow": 60, "pron": 60},
+                          "arm_l": {"at": {"space": "head", "pos": [0.14, 0.18, 0.05]}, "elbow": 60, "pron": 60},
+                          "arm_r": {"at": {"space": "head", "pos": [-0.13, 0.14, 0.08]}, "elbow": 60, "pron": 60},
                           "leg_l": {"pos": [0.10, -0.12, 0.0]}, "leg_r": {"pos": [-0.11, -0.40, 0.0]}})
     S.key(a1_ := BALL["arrivals"][0] - 0.22, flinch, "smooth", 0.0, 0.3).hold(a1_ + 0.55).key(a1_ + 1.15, lost, "smooth", 0.0, 0.9)
     a2 = BALL["arrivals"][1]
@@ -333,7 +341,7 @@ def dummy_tilt(t, events):
     for e in events:
         if e["type"] == "jab" and t > e["t"]:
             x = t - e["t"]
-            w = e["power"] * math.exp(-3.4 * x) * math.sin(2 * math.pi * 1.7 * x)
+            w = e["power"] * math.exp(-3.4 * x) * math.sin(2 * math.pi * 2.3 * x)
             b += 9.5 * w
             s += 7.0 * w * e.get("side", 0.0)
     return b, s
